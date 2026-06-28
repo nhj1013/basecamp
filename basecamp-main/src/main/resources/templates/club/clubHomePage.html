@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" >
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+        <link rel="stylesheet" href="/public/css/common.css">
+        <link rel="stylesheet" href="/public/css/basecamp.css">
+    
+        <style>
+            .fixed-button {
+                position: fixed;
+                bottom: 20px;
+                right: 20px;
+                z-index: 1000; /* 필요에 따라 값 조정 */
+                background-color: #007bff;
+                color: white;
+                width: 60px;
+                height: 60px;
+                padding: 10px 20px;
+                border-radius: 50%;
+                text-align: center;
+                box-shadow: 0px 2px 5px rgba(0, 0, 0, 0.3);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+            .fixed-button i {
+                font-size: 24px;
+            }
+
+            .top-image {
+                width: 100%;
+                height: auto;
+            }
+
+            .thin-icon {
+            font-weight: 100; /* 두께를 얇게 설정 */
+            }
+            .normal-icon {
+            font-weight: 400; /* 기본 두께 설정 */
+            }
+            .bold-icon {
+            font-weight: 700; /* 두께를 두껍게 설정 */
+            }
+
+            .modal-content {
+            border: none !important;
+            }
+
+            .fixed-size {
+            width: 200px; /* 원하는 너비로 설정 */
+            height: 200px; /* 원하는 높이로 설정 */
+            object-fit: cover; /* 이미지 비율을 유지하면서 크기에 맞게 자르기 */
+            }
+            /* .navbar-custom {
+            transition: background-color 0.3s, color 0.3s;
+            }
+            .navbar-transparent {
+                background-color: transparent !important;
+                color: white !important;
+            }
+            .navbar-solid {
+                background-color: #f8f9fa !important;
+                color: black !important;
+            }
+            .navbar-custom .btn, .navbar-custom .material-icons {
+                transition: color 0.3s;
+            } */
+
+            .best-items-scroll::-webkit-scrollbar {
+                display: none;
+            }
+
+            :root {
+                --nav-underline-border-width: 2px; /* 밑줄의 두께 */
+                --nav-link-active-color: #000000; /* 선택된 탭 텍스트 색상 및 밑줄 색상 */
+                --nav-inactive-border-color: #e0e0e0; /* 비활성화된 탭 밑줄 색상 (밝은 회색) */
+            }
+
+            .nav-underline {
+                display: flex;
+                justify-content: space-around;
+                position: relative;
+                border-bottom: var(--nav-underline-border-width) solid var(--nav-inactive-border-color); /* 회색 실선 */
+            }
+
+            .nav-item {
+                flex: 1;
+            }
+
+            .nav-link {
+                padding-bottom: 0.5rem; /* 탭과 밑줄 사이의 간격 */
+                color: #000000; /* 기본 탭 텍스트 색상 */
+                text-decoration: none;
+                position: relative;
+                display: inline-block;
+                width: 100%;
+                text-align: center; /* 텍스트 가운데 정렬 */
+            }
+
+            .nav-link.active {
+                color: var(--nav-link-active-color); /* 선택된 탭 색상 */
+            }
+
+            .nav-link.active::after {
+                content: '';
+                position: absolute;
+                bottom: -1px; /* 밑줄을 실선과 같은 위치에 표시 */
+                left: 0;
+                right: 0;
+                height: var(--nav-underline-border-width); /* 실선 두께 유지 */
+                background-color: var(--nav-link-active-color); /* 진한 밑줄 색상 */
+            }
+
+            .join-meeting-btn {
+                width: 3rem;  /* 원하는 크기로 설정하세요 */
+                height: 3rem;  /* width와 동일한 값으로 설정하세요 */
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 0;  /* 버튼 내부의 여백 제거 */
+            }
+
+            /* 작성 버튼 */
+            /* 스크롤 시 텍스트 숨기기 */
+            .scroll-text {
+                transition: opacity 0.3s ease, max-width 0.3s ease; /* 부드러운 애니메이션 */
+                opacity: 1;
+                max-width: 12.5em; /* 초기 최대 너비 설정 */
+                overflow: hidden; /* 숨겨진 부분은 표시하지 않음 */
+                white-space: nowrap;
+                visibility: visible; /* 텍스트 가시성 */
+                padding-right: 0;
+            }
+
+            #scrollButton.small .scroll-text {
+                opacity: 0; /* 텍스트를 투명하게 만듦 */
+                max-width: 0; /* 너비를 0으로 설정하여 숨김 */
+                visibility: hidden; /* 텍스트를 숨김 */
+                padding: 0;
+            }
+
+            #scrollButton.small {
+                padding-right: 0.83em !important;
+                font-size: 1.165em;
+            }
+            /* 작성 버튼 끝 */
+    
+        </style>
+        <title>BASECAMP</title>
+    </head>
+    <body>
+         <!--커뮤니티 하단네비 -->
+    <div th:fragment="bottomNaviBasecamp" class="container-fluid g-0 border-top bg-white fixed-bottom pb-3">
+        <div class="row mx-1 py-2 text-center">
+
+            <!--HOME-->
+            <a href="/" class="col icon-and-text">
+                <span class="material-symbols-outlined fw-light" style="font-size: 1.8em; color: darkgray;">
+                    home
+                </span>
+                <span class="text-navi pt-1" style="font-size: 0.7em; color: darkgray">홈</span>
+            </a>
+
+            <!--구매-->
+            <div class="col icon-and-text dropdown dropup">
+                <span data-bs-toggle="dropdown" class="material-symbols-outlined fw-light" style="font-size: 1.7em; color: darkgray;">
+                    storefront
+                </span>
+                <span class="text-navi pt-1" style="font-size: 0.7em; color: darkgray;">구매</span>
+                <ul class="dropdown-menu custom-dropdown-menu">
+                    <!-- 변초연 -->
+                    <a class="dropdown-item col" href="/store">
+                        <div class="row w-100">
+                            <div class="col-auto d-flex">
+                                <span class="material-symbols-outlined pe-1 ps-1 fw-light">
+                                    shopping_bag
+                                </span>
+                                <span style="font-size: 0.9em;">스토어</span>
+                            </div>
+                        </div>
+                    </a>
+                    <!-- 심규진 -->
+                    <a class="dropdown-item col" href="/secondhandProduct/mainPage">
+                        <div class="row w-100">
+                            <div class="col-auto d-flex">
+                                <span class="material-symbols-outlined pe-1 ps-1 fw-light">
+                                    eco
+                                </span>
+                                <span style="font-size: 0.9em;">중고</span>
+                            </div>
+                        </div>
+                    </a>
+                </ul>
+            </div>
+
+            <!--예약-->
+            <div class="col icon-and-text dropdown dropup">
+                <span data-bs-toggle="dropdown" class="material-symbols-outlined fw-light" style="font-size: 1.7em; color: darkgray;">
+                    event_available
+                </span>
+                <span class="text-navi pt-1" style="font-size: 0.7em; color: darkgray;">예약</span>
+                <ul class="dropdown-menu row custom-dropdown-menu">
+                    <!-- 조준희 -->
+                    <a class="dropdown-item col" href="/camp/main">
+                        <div class="row w-100">
+                            <div class="col-auto d-flex">
+                                <span class="material-symbols-outlined pe-1 ps-1 fw-light">
+                                    camping
+                                </span>
+                                <span style="font-size: 0.9em;">캠핑장</span>
+                            </div>
+                        </div>
+                    </a>
+                    <!-- 양은자 -->
+                    <a class="dropdown-item col" href="/campingcar/main">
+                        <div class="row w-100">
+                            <div class="col-auto d-flex">
+                                <span class="material-symbols-outlined pe-1 ps-1 fw-light">
+                                    airport_shuttle
+                                </span>
+                                <span style="font-size: 0.9em;">캠핑카</span>
+                            </div>
+                        </div>
+                    </a>
+                </ul>
+            </div>
+
+            <!--커뮤-->
+            <div class="col icon-and-text dropdown dropup">
+                <span data-bs-toggle="dropdown" class="material-symbols-outlined fw-light" style="font-size: 1.7em;">
+                    forum
+                </span>
+                <span class="text-navi pt-1 fw-bold" style="font-size: 0.7em;">커뮤니티</span>
+                <ul class="dropdown-menu custom-dropdown-menu">
+                    <!-- 이시은 -->
+                    <a class="dropdown-item col" href="/club/main">
+                        <div class="row w-100">
+                            <div class="col-auto d-flex">
+                                <span class="material-symbols-outlined pe-1 ps-1 fw-light">
+                                    group
+                                </span>
+                                <span style="font-size: 0.9em;">소모임</span>
+                            </div>
+                        </div>
+                    </a>
+                    <!-- 남현지 -->
+                    <a class="dropdown-item col" href="/insta/instaMainPage">
+                        <span>
+                            <img src="/public/img/instaImage/campstagram.png" class="img-fluid">
+                        </span>
+                    </a>
+                </ul>
+            </div>
+            <!--canvas 버튼-->
+            <div class="col">
+                <button class="btn py-0" style=" color: darkgray; line-height: 20px;" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasRight">
+                <span class="material-symbols-outlined">
+                    menu
+                </span>
+                    <div class="row">
+                        <div class="col">
+                        <span style="font-size: 0.7em; color: darkgray;">
+                            메뉴
+                        </span>
+                        </div>
+                    </div>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 메뉴 offcanvas 시작 -->
+    <div class="row g-0 offcanvas offcanvas-end custom-offcanvas-width custom-offcanvas-background" id="offcanvasRight" tabindex="-1" style="width: 17rem;">
+        <div class="col">
+            <!-- 로그인 & 비로그인 -->
+            <div class="row offcanvas-header pt-4 pb-0" style="position: relative;">
+                <div class="col-auto pe-1">
+                    <div class="row">
+                        <div class="col">
+                            <a href="/user/login" th:if="${session.sessionUserInfo == null}">
+                                <span style="font-size: 1.3em;" class="fw-bold">로그인</span>
+                                <span class="material-symbols-outlined" style="font-size: 1.1em;">
+                                arrow_forward_ios
+                            </span>
+                            </a>
+                            <span th:text="${session.sessionUserInfo.nickname}" th:if="${session.sessionUserInfo != null}"
+                                  style="font-size: 1.3em;" class="fw-bold">닉네임</span>
+                            <span th:if="${session.sessionUserInfo != null}"> 님</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- 마이페이지 -->
+                <a href="/user/myPage" class="col ps-0" th:if="${session.sessionUserInfo != null}">
+                <span class="material-symbols-outlined pt-2" style="font-size: 1.1em;">
+                    arrow_forward_ios
+                </span>
+                </a>
+
+                <div class="col text-end position-relative ps-0" th:if="${session.sessionUserInfo != null}">
+                <span class="fw-light" style="font-size: 1.2em;">
+                    <i class="fa-regular fa-bell"></i>
+                </span><span><i class="bi bi-dot position-absolute king" style="color: rgb(233, 40, 40); font-size: 1.5em;"></i></span>
+                </div>
+            </div>
+
+            <!-- 이메일 -->
+            <div class="row">
+                <div class="col-auto" style="padding-left: 10%;">
+                <span th:text="${session.sessionUserInfo.email}" th:if="${session.sessionUserInfo != null}" style="font-size: 0.75em; color: rgb(83, 83, 83);">
+
+                </span>
+                </div>
+            </div>
+
+            <!-- 포인트(마일리지) -->
+            <div class="row pt-2" th:if="${session.sessionUserInfo != null}">
+                <div class="col-auto pe-0" style="font-size: 0.8em; padding-left: 10%;">
+                    <span style="color: rgb(168, 168, 168);">포인트</span>
+                </div>
+                <div class="col-auto ps-1" style="font-size: 0.8em;">
+                <span class="fw-bold lightFont" th:text="${session.sessionUserInfo.mileage}" th:if="${session.sessionUserInfo != null}">
+                </span>
+                </div>
+            </div>
+
+            <div class="row mt-3">
+                <div class="col">
+                    <!-- 임시 배너 바꾸셈 -->
+                    <img src="/public/img/common/배너저쩌고.jpg" class="img-fluid">
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col order-list-scroll">
+                    <!-- 내용 -->
+                    <div class="row offcanvas-body m-0 pt-0">
+                        <div class="col" style="font-size: 0.9em;">
+                            <!-- 캠핑장 -->
+                            <a href="/camp/main" class="row align-end pt-4">
+                                <!-- <div class="col-auto pe-0">
+                                    <span class="fs-1 material-symbols-outlined">camping</span>
+                                </div> -->
+                                <div class="col ps-0">
+                                    <span>캠핑장</span>
+                                </div>
+                            </a>
+                            <!-- 캠핑카 -->
+                            <a href="/campingcar/main" class="row align-end pt-4">
+                                <!-- <div class="col-auto pe-0">
+                                    <span class="fs-1 material-symbols-outlined">car_repair</span>
+                                </div> -->
+                                <div class="col ps-0">
+                                    <span>캠핑카</span>
+                                </div>
+                            </a>
+                            <!-- 상점 -->
+                            <a href="/store" class="row align-end pt-4">
+                                <!-- <div class="col-auto pe-0">
+                                    <span class="material-symbols-outlined">storefront</span>
+                                </div> -->
+                                <div class="col ps-0">
+                                    <span>상점</span>
+                                </div>
+                            </a>
+                            <!-- 중고거래 -->
+                            <a href="/secondhandProduct/mainPage" class="row align-end pt-4">
+                                <!-- <div class="col-auto pe-0">
+                                    <span class="material-symbols-outlined">settings_accessibility</span>
+                                </div> -->
+                                <div class="col ps-0">
+                                    <span>중고거래</span>
+                                </div>
+                            </a>
+                            <!-- 인스타 -->
+                            <!-- <a href="#" class="row align-end pt-4">
+                                <div class="col ps-0">
+                                    <span>인스타그램</span>
+                                </div>
+                            </a> -->
+                            <!-- 모임 -->
+                            <a href="/club/main" class="row align-end pt-4">
+                                <!-- <div class="col-auto pe-0">
+                                    <span class="material-symbols-outlined">settings_accessibility</span>
+                                </div> -->
+                                <div class="col ps-0">
+                                    <span>소모임</span>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- 캠프스타그램 -->
+                    <div class="row border-top m-0">
+                        <a href="/insta/instaMainPage" class="col-5 pt-3 pb-3" style="font-size: 0.9em;">
+                            <!-- My -->
+                            <!-- <div class="col-auto pe-0">
+                                <span class="material-symbols-outlined">settings_accessibility</span>
+                            </div> -->
+                            <img src="/public/img/instaImage/campstagram.png" class="img-fluid">
+                        </a>
+                    </div>
+
+                    <!-- 유튜브, 트위터, 페이스북 로고 -->
+                    <div class="row border-top m-0 pt-3 pb-3" style="padding-left: 12px;">
+                        <div class="col-auto">
+                            <div class="row pe-2">
+                                <div class="col-auto rounded-circle border border-dark d-flex align-items-center justify-content-center" style="aspect-ratio: 1/1; width: 28px;">
+                                    <i class="fa-brands fa-youtube"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <div class="row pe-2">
+                                <div class="col-auto rounded-circle border border-dark d-flex align-items-center justify-content-center" style="aspect-ratio: 1/1; width: 28px;">
+                                    <i class="fa-brands fa-x-twitter"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <div class="row pe-2">
+                                <div class="col-auto rounded-circle border border-dark d-flex align-items-center justify-content-center" style="aspect-ratio: 1/1; width: 28px;">
+                                    <i class="fa-brands fa-facebook"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="row m-0 pb-3 border-top border-bottom" style="font-size: 0.8em; color: rgb(168, 168, 168);">
+                        <div class="col">
+                            <div class="row pt-3">
+                                <div class="col">
+                                    <span>고객센터</span>
+                                </div>
+                            </div>
+                            <div class="row pt-3">
+                                <div class="col">
+                                    <span>공지사항</span>
+                                </div>
+                            </div>
+                            <div class="row pt-3">
+                                <div class="col">
+                                    <span>이용약관 / 개인정보 처리방침</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 로그아웃 -->
+                    <div class="row pt-4 pb-5 m-0 justify-content-center">
+                        <a class="col-auto d-flex align-items-center" th:if="${session.sessionUserInfo != null}" href="/user/logoutProcess">
+                            <!-- <button th:if="${session.sessionUserInfo == null}"
+                                    type="button" class="btn-close-custom" data-bs-dismiss="offcanvas">
+                            </button> -->
+                            <span class="material-symbols-outlined" style="font-size: 1.2em; color: rgb(168, 168, 168);">
+                            logout
+                        </span>
+                            <span style="font-size: 0.8em; color: rgb(168, 168, 168);">로그아웃</span>
+                        </a>
+                    </div>
+
+                    <div class="row mb-5 py-2">
+                        <div class="col">
+
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+    <!-- offcanvas 끝 -->
+      
+        <!-- <div class="container-fluid">
+            <div class="row">
+                <div class="col px-0">
+                    <img th:src="|/images/${map.clubDto.main_image}|"style="width: 100%; height: 13em; object-fit: cover;" class="top-image">
+                </div>
+            </div>
+        </div> -->
+        
+
+  
+        <div class="container-fluid fixed-top bg-white">
+            <div class="row pt-3 pb-2 bg-white">
+                    <a href="/club/main" class="col-2 ps-2 justify-content-center align-items-center d-flex">
+                        <span class="material-symbols-outlined">close</span>
+                    </a>
+                <div class="col text-center fw-medium" th:text="${map.clubDto.name}">소모임 이름</div>
+                <a th:href="@{/club/managementClub(id=${id})}" class="col-2 pe-2 text-end justify-content-center align-items-center d-flex">
+                <span  class="material-symbols-outlined fw-light">settings</span></a>   
+            </div>
+            
+           
+            <div class="row px-0">
+                <div class="col">
+                    <!-- 네비바 -->
+                    <div class="row bg-white text-center nav border-bottom">
+                        <div class="col p-0 nav-item">
+                            <a class="nav-link active fw-medium" aria-current="page"  th:href="@{/club/home(id=${id})}" style="font-size: 0.9em;">홈</a>
+                        </div>
+                        <div class="col p-0 nav-item">
+                            <a class="nav-link" th:href="@{/club/meeting(id=${id})}" style="font-size: 0.9em;">정모</a>
+                        </div>
+                        <div class="col p-0 nav-item">
+                            <a class="nav-link" th:href="@{/club/board(id=${id})}" style="font-size: 0.9em;">게시판</a>
+                        </div>
+                        <div class="col p-0 nav-item">
+                            <a class="nav-link" th:href="@{/club/album(id=${id})}" style="font-size: 0.9em;">사진첩</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="container bg-body-tertiary" style="padding-top: 75.22px;">
+
+            <!-- 전체 박스 1 -->
+                <div class="row">
+                    <div class="col px-0 overflow-x-hidden">
+
+                 
+
+                    <div class="container-fluid">
+                        <div class="row">
+                            <div class="col px-0">
+                                <img th:src="|/images/${map.clubDto.main_image}|"style="width: 100%; height: 13em; object-fit: cover;" class="top-image">
+                            </div>
+                        </div>
+                    </div>
+                            
+
+                        <div class="row bg-white align-items-center px-3 pt-3">
+                            <div class="col">
+                                
+                                <div class="row">
+                                    <div class="col fs-5 fw-semibold" th:text="${map.clubDto.name}">
+                                    
+                                    </div>
+                                </div>
+                                <!-- <div class="row">
+                                    <div class="col" style="font-size: 0.9em;">
+                                        <span class="text-secondary" th:text="'모임장 ' + ${map.userDto.nickname}">모임장</span>
+                                    </div>
+                                </div> -->
+                                <div class="row text-secondary" style="font-size: 0.8em;">
+                                    <div class="col-auto pe-0">
+                                        멤버 <span th:text="${totalClubMember}"></span>
+                                    </div>
+                                    <div class="col-auto ps-1">
+                                        <span th:text="' | 방문 ' +${visitCount}"></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-auto">
+                                <div class="col" th:if="${session.sessionUserInfo != null}">
+                                    <div class="row">
+                                        <div class="col pe-1">
+                                            <a th:if="${confirmBookmark == 0}" th:href="@{/club/bookmarkProcess(club_id=${map.clubDto.id}, user_id=${session.sessionUserInfo.id})}">
+                                                <span><i class="bi bi-heart text-danger"></i></span>
+                                            </a>
+                                            <a th:unless="${confirmBookmark == 0}" th:href="@{/club/bookmarkProcess(club_id=${map.clubDto.id}, user_id=${session.sessionUserInfo.id})}">
+                                                <span><i class="bi bi-heart-fill text-danger"></i></span>
+                                            </a>
+                                        </div>
+                                        <div class="col ps-0 text-center text-danger" th:text="${totalBookmark}">
+                                        </div>
+                                    </div>
+                                </div>
+    
+                                <div class="col-auto" th:if="${session.sessionUserInfo == null}">
+                                    <div class="row">
+                                        <div class="col pe-1">
+                                            <a>
+                                                <span><i class="bi bi-heart"></i></span>
+                                            </a>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col ps-0" th:text="${totalBookmark}">
+                                        </div>
+                                    </div>                                  
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="row bg-white pb-3 mb-1 px-3">
+                            <div class="col">
+
+                                <div class="row pt-3">
+                                    <div class="col fw-medium">
+                                        모임 소개
+                                    </div>
+                                </div>
+                                <div class="row pt-2 mb-2" style="font-size: 0.9em;">
+                                    <div class="col" th:text="${map.clubDto.description}">
+                                        소모임 소개
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <div class="row bg-white px-3 pb-3 mb-1">
+                            <div class="col">
+
+                                <div class="row pt-3">
+                                    <div class="col fw-medium">
+                                        모임 정보
+                                    </div>
+                                </div>
+
+                                <div class="row pt-2">
+                                    <div class="col d-flex align-items-center" style="font-size: 0.9em;">
+                                        <span class="material-symbols-outlined thin-icon">
+                                            map
+                                            </span>
+                                        &nbsp;활동 지역:&nbsp;<span th:text="${map.clubRegionCategoryDto.region_name}"></span>
+                                    </div>
+                                </div>
+                                <div class="row pt-1">
+                                    <div class="col d-flex align-items-center" style="font-size: 0.9em;">
+                                        <span class="material-symbols-outlined thin-icon">
+                                            account_circle
+                                            </span>
+                                        &nbsp;참여 인원:&nbsp;최대&nbsp;<span th:text="${map.clubDto.capacity}"></span>명
+                                    </div>
+                                </div>
+                                <div class="row pt-1">
+                                    <div class="col d-flex align-items-center" style="font-size: 0.9em;">
+                                        <span class="material-symbols-outlined thin-icon">
+                                            check_box
+                                            </span>
+                                            &nbsp;참여 조건:&nbsp;30대 | 성별무관 | 바로참여
+                                    </div>
+                                </div>
+                            
+
+                            </div>
+                        </div>
+
+
+
+                        <!-- <div class="row border-bottom border-4 pt-2 pb-3">
+                            <div class="col"></div>
+                        </div> -->
+
+                        <div class="row bg-white px-3 pt-4 pb-2">
+                            <div class="col fw-medium">
+                                <span>정기모임</span>
+                            </div>
+                        </div>
+
+                        <!-- 정기모임 박스 -->
+                        <div class="row pb-4 mb-2 px-3 bg-white flex-nowrap overflow-x-auto best-items-scroll" id="meeting-wrapper-box">
+                            
+                        </div>
+
+                        <!-- <div class="row pt-3">
+                            <div class="col">
+                                <a href="" class="btn form-control btn-dark">정모 만들기</a>
+                            </div>
+                        </div> -->
+
+                        <!--소모임 홈화면 모임멤버 목록 파트 -->
+                        <div class="row px-3 bg-white">
+                            <div class="col">
+
+                                <div class="row pt-3 pb-1">
+                                    <div class="col" style="font-size: 0.8em;">
+                                        <span>모임멤버</span>
+                                        <span class="fw-semibold lightFont" th:text="${map.totalClubMember}"></span>
+                                        <span th:text="' / ' +${map.clubDto.capacity}"></span>
+                                    </div>
+
+
+                                    <!-- <span>모임멤버 </span><div class="col-auto ps-0" style="font-size: 0.9em; color:crimson;" ></div>
+                                </div> -->
+                                    <div class="col text-end" style="font-size: 0.8em;">
+                                        <i class="bi bi-person-gear"></i> 멤버관리
+                                    </div>
+                            </div>
+        
+                                <div class="row bg-white">
+                                    <div class="col">
+                                            <div class="row">
+                                                <div class="col input-group">
+                                                <input type="text" th:value="${param.searchWord}" name="searchWord" class="form-control bg-body-tertiary" placeholder="검색어를 입력하세요.">
+                                                    <button class="btn bg-body-tertiary border col-auto">
+                                                        <i class="bi bi-search"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                    </div>
+                                </div>
+        
+                                <div class="row pt-4">
+                                    <div class="col" style="font-size: 0.8em;">
+                                        최근 가입 <span><i class="bi bi-arrow-clockwise"></i></span>
+                                    </div>
+                                </div>
+                               
+                                <div class="row pt-2 pb-3" th:each="clubMemberData : ${clubMemberDataList}">
+                                    <div class="col-2">
+                                        <img th:if="${clubMemberData.userDto.profile_image == 'default_profile'}" src="/public/img/common/default_profile.png" class="img-fluid rounded-circle"  style="aspect-ratio: 1/1;">
+                                        <img th:unless="${clubMemberData.userDto.profile_image == 'default_profile'}" th:src="|/images/${clubMemberData.userDto.profile_image}|" class="img-fluid rounded-circle"  style="aspect-ratio: 1/1;">
+                                    </div>
+                                    <div class="col align-self-center">
+                                        <div class="row">
+                                            <div class="col-auto px-0 align-self-center" th:text="${clubMemberData.userDto.nickname}">
+                                            </div>
+                                            <div class="col text-secondary align-self-center" style="font-size: 0.8em;" th:text="${#dates.format(clubMemberData.clubMemberDto.joined_at, 'yyyy.MM.dd')}"></div>
+                                            <div class="col text-end">
+                                                <i class="bi bi-send"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <div class="row bg-white px-3 py-3 mt-2">
+                            <div class="col">
+                                
+                                <div class="row">
+                                    <div class="col">
+                                        <span>게시판</span>
+                                    </div>
+                                    <div class="col-auto text-end">
+                                        <a th:href="@{/club/board(id=${id})}" style="text-decoration:none; color:black;"><span>전체보기</span></a>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <div class="row bg-white px-3 py-3 pb-5">
+                            <div class="col">
+                                
+                                <div class="row">
+                                    <div class="col">
+                                        <span>사진첩</span>
+                                    </div>
+                                    <div class="col-auto text-end">
+                                        <a th:href="@{/club/album(id=${id})}" style="text-decoration:none; color:black;"><span>전체보기</span></a>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+           
+
+                    </div>
+                </div>
+
+                    
+                        <!-- 정모개설하기 -->
+                        <!-- <div class="container fixed-bottom mb-5 pb-4 pe-2" style="z-index: 1010;">
+                            <div class="row justify-content-end mb-4 pe-3">
+                                <a th:if="${isMemberInClub == 1}" th:href="@{/club/createNewMeeting(id=${id})}" class="col-auto bg-light ps-2 py-2 shadow rounded-pill text-decoration-none">
+                                    <div class="row text-dark">
+                                        <div class="col-auto pe-0 align-self-center d-flex">
+                                            <span class="material-symbols-outlined fs-3">add</span>
+                                        </div>
+                                        <div class="col ps-0 fs-7 fw-medium d-flex align-self-center text-center" style="letter-spacing: -0.5px;">
+                                            정모 개설
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                        </div> -->
+
+                        <div class="container fixed-bottom pb-5 mb-4" style="z-index: 1000;">
+                            <div class="row justify-content-end mb-4 pb-2 pe-3">
+                                <a th:if="${isMemberInClub == 1}" th:href="@{/club/createNewMeeting(id=${id})}" id="scrollButton" class="col-auto lightBg ps-1 pe-4 py-1 shadow rounded-pill text-decoration-none">
+                                    <div class="row text-dark">
+                                        <div class="col-auto pe-0 align-self-center d-flex">
+                                            <span class="material-symbols-outlined text-white" style="font-size: 2em;">add</span>
+                                        </div>
+                                        <div class="col-auto px-0 btn-text fw-medium text-white d-flex align-self-center text-center scroll-text text-primary-0" style="letter-spacing: -0.5px;">
+                                            정모 개설
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="container fixed-bottom py-4" id="registerBtn" th:if="${session.sessionUserInfo != null && isMemberInClub == 0}">
+                            <div class="row pt-2 pb-4 text-center" th:if="${totalClubMember &lt; confirmCapacity}">
+                                <div class="col pb-5 mb-1">
+                                    <span id="register-club-btn" class="btn form-control btn lightBg text-white">가입하기</span>
+                                </div>
+                            </div>
+                            <div class="row text-center" th:unless="${totalClubMember &lt; confirmCapacity}">
+                                <div class="col pb-5 mb-4 text-danger">
+                                    <p class="border py-2 rounded text-bg-danger">모집인원이 마감되었습니다.</p>
+                                </div>
+                            </div>
+                        </div>
+
+
+
+
+                    <!-- footer 시작 -->
+                    <div class="row py-4 px-3 bg-body-secondary text-secondary">
+                        <div class="col">
+                            <div class="row pb-2">
+                                <div class="col p-0 fw-bold fs-3 d-flex align-items-center">
+                                    <span class="material-symbols-outlined">camping</span>
+                                    <span class="ms-1">BASECAMP</span>
+                                </div>
+                            </div>
+                            <div class="row pb-3 border-bottom border-2">
+                                <div class="col p-0 f08">
+                                    BASECAMP는 통신판매 중개자로서 통신판매의 당사자가 아니며 상품의 예약, 이용 및 환불 등과 관련한 의무와 책임은 각 판매자에게 있습니다.
+                                </div>
+                            </div>
+
+                            <div class="row pt-3 py-3 border-bottom border-2">
+                                <div class="col-auto p-0">
+                                    <button class="btn btn-sm bg-dark-subtle text-white fw-bold f08 d-flex align-items-center">
+                                        <span class="material-symbols-outlined" style="font-size: 1rem; line-height: 1;">phone_in_talk</span>
+                                        <span class="ms-1" style="font-size: 0.8rem;">고객센터</span>
+                                    </button>
+                                </div>
+                                <div class="col-auto">
+                                    <button class="btn btn-sm bg-dark-subtle text-white fw-bold f08" style="font-size: 0.8rem;">
+                                        카카오 1:1 문의
+                                    </button>
+                                </div>
+                                <div class="col p-0 f08">
+                                    <div class="row">
+                                        <div class="col">
+                                            <span>평일</span> : 10:00 ~ 17:00
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col">
+                                            <span>점심</span> : 12:00 ~ 13:00
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col">
+                                            <span>※</span><span>주말 공휴일 휴무</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row pt-3 mb-4 pb-5 align-items-center">
+                                <div class="col-auto me-2 bg-dark-subtle rounded-circle d-flex align-items-center" style="aspect-ratio: 1/1;">
+                                    <i class="bi bi-google-play"></i>
+                                </div>
+                                <div class="col-auto me-2 bg-dark-subtle rounded-circle d-flex align-items-center" style="aspect-ratio: 1/1;">
+                                    <i class="bi bi-youtube"></i>
+                                </div>
+                                <div class="col-auto me-2 bg-dark-subtle rounded-circle d-flex align-items-center" style="aspect-ratio: 1/1;">
+                                    <i class="bi bi-instagram"></i>
+                                </div>
+                                <div class="col-auto pe-0 f08">
+                                    이용약관
+                                </div>
+                                <div class="col f08">
+                                    개인정보처리방침
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- footer 끝 -->
+
+
+            </div>
+            
+
+
+
+            <!-- 가입조건 확인 모달 -->
+             <!-- 레이아웃이 같은 모달은 재활용이 가능 -->
+            <div class="modal fade" id="joinModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <div class="modal-body py-4">
+
+                            <div class="row">
+                                <div class="col text-center">
+                                    <span>모임장이 지정한 성별 또는 나이 조건에 맞지 않아 가입할 수 없습니다.</span>
+                                </div>
+                            </div>
+                            <div class="row pt-3">
+                                <div class="col">
+                                    <div class="btn lightBg text-white form-control" onclick="joinFailHideModal()">확인</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal fade" id="joinSuccessModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <div class="modal-body py-4">
+                            <div class="row">
+                                <div class="col text-center">
+                                    <span>가입이 완료되었습니다.</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- 정기모임 템플릿 -->
+            <div class="row d-none" id="meeting-template">
+                <div class="col-11 meeting-wrapper">
+                    <div class="row ps-3">
+                        <div class="col border rounded shadow-sm pt-2 pb-3">
+
+                            <div class="row">
+                                <div class="col">
+                                    <div class="row pb-1 pt-1">
+                                        <div class="col-auto pe-0" style="font-size: 0.9em;">
+                                            <span class="d-day text-danger fw-medium"></span>
+                                            <span class=" meetingName"></span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="row pe-0 pb-2 mb-2">
+                                        <div class="col ellipsis-line-two text-secondary" style="font-size: 0.8em;">
+                                            <span class="meetingDescription"></span>
+                                            <!-- <span th:text="${meetingData.clubMeetingDto.description}"></span> -->
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-auto text-end align-items-center d-flex">
+                                    <div class="col-auto align-items-center ps-1">
+                                        <div class="row">
+                                            <div class="col">
+                                                <button type="button" class="btn btn-outline-secondary join-meeting-btn">참석</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                 
+
+                            <div class="row">
+                                <div class="col">
+                                    <div class="row">
+                                        <div class="col-auto">  
+                                            <img class="rounded-2 meetingImage" style="width: 7em; height: 5em; object-fit: cover;">
+                                        </div>
+                                        <div class="col ps-1" style="font-size: 0.8em;">
+                                            <div class="row">
+                                                <div class="col">
+                                                    <span class="text-secondary">일시</span>
+                                                    <span class="meetingDetailDate"></span>
+                                                    
+                                                    <!-- <span th:text="${#dates.format(meetingData.clubMeetingDto.meeting_date, 'yyyy.MM.dd')}"></span> -->
+                                                </div>   
+                                            </div>
+                                            <div class="row">
+                                                <div class="col">
+                                                    <span class="text-secondary">위치</span>
+                                                    <span class="meetingLocation"></span>
+                                                </div>   
+                                            </div>
+                                            <div class="row">
+                                                <div class="col">
+                                                    <span class="text-secondary">비용</span>
+                                                    <span class="meetingFee"></span>
+                                                </div>   
+                                            </div>
+                                            <div class="row">
+                                                <div class="col">
+                                                    <span class="text-secondary">참석</span> 
+                                                    <span class="text-danger totalJoinMember"></span> / <span class="capacity"></span>
+                                                    <span class="text-secondary remainCapacity"></span>
+                                                </div>   
+                                            </div>
+                                        </div>
+                                    
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        
+            <!-- <script>
+                window.addEventListener('scroll', function() {
+                    var navbar = document.querySelector('.navbar-custom');
+                    if (window.scrollY > 50) {
+                        navbar.classList.remove('navbar-transparent');
+                        navbar.classList.add('navbar-solid');
+                    } else {
+                        navbar.classList.remove('navbar-solid');
+                        navbar.classList.add('navbar-transparent');
+                    }
+                });
+            </script> -->
+   
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+        <script src="/public/js/club/clubHome.js"></script>
+        <script src="/public/js/lockLikeMobile.js"></script>
+        <!-- 네비가 추가됨 -->
+        <script src="https://kit.fontawesome.com/7b271bba58.js" crossorigin="anonymous"></script>
+        <script>
+            // 스크롤 이벤트 감지
+            window.onscroll = function() {
+                scrollFunction();
+            };
+        
+            function scrollFunction() {
+                const scrollButton = document.getElementById("scrollButton");
+                if (document.body.scrollTop > 50 || document.documentElement.scrollTop > 50) {
+                    scrollButton.classList.add("small"); // 스크롤이 내려갈 때 버튼을 축소
+                } else {
+                    scrollButton.classList.remove("small"); // 스크롤이 맨 위에 있을 때 전체 버튼 표시
+                }
+            }
+        </script>
+
+        
+    </body>
+</html>

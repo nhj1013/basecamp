@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="kr">
+    <head>
+        <title>BASECAMP</title>
+    <link rel="shotcut icon" href="/public/img/common/campFire.ico" type="image/x-icon">
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">    
+        <script src="https://kit.fontawesome.com/7b271bba58.js" crossorigin="anonymous"></script>
+        <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+        <link rel="stylesheet" href="/public/css/common.css">
+        <link rel="stylesheet" href="/public/css/campsite/campsiteSeller.css">
+        
+        <script src="/public/js/calendar.js"></script>
+        <script src="/public/js/util.js"></script>
+        <script src="/public/js/sellerPage.js"></script>
+        <script src="/public/js/camp/campsite.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    </head>
+    <body> 
+         <div th:replace="~{camp/campNavi::topNaviSeller}"></div>
+        <div class="container-fluid">
+          <div class="row">
+
+            <!-- 메뉴 -->
+            <div th:replace="~{camp/campNavi::leftNavi}"></div>
+
+            <!-- 본문 -->
+            <div class="col right ms-2" style="padding-top: 58px; ">
+                <!-- 상단 바 -->
+                <div th:replace="~{camp/campNavi::topNavi}"></div>
+
+                <!-- 내용 -->
+                <div class="row scroll-list-box" style="margin-top: 100px; width: 1600px;">
+                    <div class="col">
+                        <div class="row new-mt-45 justify-content-center">
+                            <div class="col-5 border rounded-2 me-5">
+                                <div class="row my-1">
+                                    <div class="col-auto ms-3 my-2 fs-5 fw-bold">연동 계좌</div>  
+                                    <div class="col-auto ms-3 my-1 mt-2 fs-5 fw-bold"> <i class="bi bi-pencil-square text-primary"></i></div>
+                                </div>
+                                <div class="row border-top pb-2">
+                                    <div class="col mx-4">
+                                        <div class="row mt-3 align-items-center">
+                                            <div class="col-3 text-secondary text-end">예금주명</div>
+                                            <div class="col-auto fw-semibold">홍찰찰</div>
+                                        </div>
+                                        <div class="row mt-3 align-items-center">
+                                            <div class="col-3 text-secondary text-end">계좌번호 ('-' 없이)</div>
+                                            <div class="col-auto fw-semibold">
+                                                <span>농협</span>
+                                                <span class="ms-3">352-0355-8159-13</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                
+                            <div class="col-5 border rounded-2">
+                                <div class="row my-1">
+                                    <div class="col ms-3 my-2 fs-5 fw-bold">수수료</div>
+                                </div>
+                                <div class="row border-top pb-2">
+                                    <div class="col mx-4">
+                                        <div class="row mt-3">
+                                            <div class="col text-start">수수료 적용</div>
+                                            <div class="col-auto fw-semibold">건당 수수료</div>
+                                        </div>
+                                        <div class="row mt-3">
+                                            <div class="col text-start">수수료</div>
+                                            <div class="col-auto fw-semibold">10%</div>
+                                        </div>
+                                        <div class="row mt-4 mb-2 text-secondary new-fs-9 flex-column">
+                                            <div class="col text-start">월 매출 500만원 이상 : 건당 수수료 10%</div>
+                                            <div class="col text-start">월 매출 500만원 미만 : 건당 수수료 5%</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>   
+                        </div>
+
+
+                         <!-- 기본 정보 -->
+                         <div class="row new-mt-45 ps-5 mx-5">
+                            <div class="col">
+                                <div class="row justify-content-center">
+                                    <div class="col border rounded-2 me-5">
+                                        <div class="row my-1">
+                                            <div class="col-auto ms-3 my-1 fs-5 fw-bold">정산 내역</div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col ms-3">
+                                                <div class="row align-items-center py-2">
+                                                    <div class="col-auto pe-0">
+                                                        <button name="campsite_category" class="btn btn-outline-primary px-3 rounded-5">검색 필터</button>
+                                                    </div>
+                                                    <div class="col-5 ms-0 pe-4 my-1">
+                                                        <div class="form-control rounded-5">
+                                                            <i class="bi bi-search me-3"></i>
+                                                            <input type="text" name="search" placeholder="검색어를 입력하세요" style="outline: none; border: 0; width: 90%;">
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row ps-1 pb-3 border-top">
+                                            <div class="col">
+                                                <div class="row py-1 fw-semibold text-center bg-light border-top border-bottom">
+                                                    <div class="col">정산 예정일</div>
+                                                    <div class="col">정산 금액</div>
+                                                    <div class="col">수수료 합계</div>
+                                                    <div class="col">공제 금액</div>
+                                                    <div class="col">실 정산액</div>
+                                                    <div class="col">상태</div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col">
+                                                        <div class="row mt-1 text-center border-top border-bottom align-items-center">
+                                                            <div class="col">2024.12.27</div>
+                                                            <div class="col">262,200</div>
+                                                            <div class="col text-danger">-26,220</div>
+                                                            <div class="col text-danger">-39,330</div>
+                                                            <div class="col text-primary">196,650</div>
+                                                            <div class="col">
+                                                                <div class="text-">대기</div>
+                                                                <span>2025.03.08</span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                
+                                                <div class="row">
+                                                    <div class="col">
+                                                        <div class="row mt-1 text-center border-top border-bottom align-items-center">
+                                                            <div class="col">2024.12.17</div>
+                                                            <div class="col">474,100</div>
+                                                            <div class="col text-danger">-47,410</div>
+                                                            <div class="col text-danger">-71,115</div>
+                                                            <div class="col text-primary">355,575</div>
+                                                            <div class="col">
+                                                                <div class="text-primary">정산 완료</div>
+                                                                <span>2025.01.10</span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                
+                                                <div class="row">
+                                                    <div class="col">
+                                                        <div class="row mt-1 text-center border-top border-bottom align-items-center">
+                                                            <div class="col">2024.12.04</div>
+                                                            <div class="col">187,700</div>
+                                                            <div class="col text-danger">-18,770</div>
+                                                            <div class="col text-danger">-28,155</div>
+                                                            <div class="col text-primary">140,775</div>
+                                                            <div class="col">
+                                                                <div class="text-danger">환불</div>
+                                                                <span>2025.04.16</span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                
+                                                <div class="row">
+                                                    <div class="col">
+                                                        <div class="row mt-1 text-center border-top border-bottom align-items-center">
+                                                            <div class="col">2024.11.23</div>
+                                                            <div class="col">95,400</div>
+                                                            <div class="col text-danger">-9,540</div>
+                                                            <div class="col text-danger">-14,310</div>
+                                                            <div class="col text-primary">71,550</div>
+                                                            <div class="col">
+                                                                <div class="text-primary">정산 완료</div>
+                                                                <span>2025.02.15</span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                
+                                                <div class="row">
+                                                    <div class="col">
+                                                        <div class="row mt-1 text-center border-top border-bottom align-items-center">
+                                                            <div class="col">2024.11.15</div>
+                                                            <div class="col">389,300</div>
+                                                            <div class="col text-danger">-38,930</div>
+                                                            <div class="col text-danger">-58,395</div>
+                                                            <div class="col text-primary">291,975</div>
+                                                            <div class="col">
+                                                                <div class="text-primary">정산 완료</div>
+                                                                <span>2024.12.18</span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                
+                                                <div class="row">
+                                                    <div class="col">
+                                                        <div class="row mt-1 text-center border-top border-bottom align-items-center">
+                                                            <div class="col">2024.10.10</div>
+                                                            <div class="col">257,800</div>
+                                                            <div class="col text-danger">-25,780</div>
+                                                            <div class="col text-danger">-38,670</div>
+                                                            <div class="col text-primary">193,350</div>
+                                                            <div class="col">
+                                                                <div class="text-primary">정산 완료</div>
+                                                                <span>2025.02.28</span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                
+                                                <div class="row">
+                                                    <div class="col">
+                                                        <div class="row mt-1 text-center border-top border-bottom align-items-center">
+                                                            <div class="col">2024.10.02</div>
+                                                            <div class="col">465,700</div>
+                                                            <div class="col text-danger">-46,570</div>
+                                                            <div class="col text-danger">-69,855</div>
+                                                            <div class="col text-primary">349,275</div>
+                                                            <div class="col">
+                                                                <div class="text-">대기</div>
+                                                                <span>2024.12.21</span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                
+                                                <div class="row">
+                                                    <div class="col">
+                                                        <div class="row mt-1 text-center border-top border-bottom align-items-center">
+                                                            <div class="col">2024.09.18</div>
+                                                            <div class="col">317,900</div>
+                                                            <div class="col text-danger">-31,790</div>
+                                                            <div class="col text-danger">-47,685</div>
+                                                            <div class="col text-primary">238,425</div>
+                                                            <div class="col">
+                                                                <div class="text-danger">환불</div>
+                                                                <span>2024.10.25</span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                
+                                                <div class="row">
+                                                    <div class="col">
+                                                        <div class="row mt-1 text-center border-top border-bottom align-items-center">
+                                                            <div class="col">2024.09.12</div>
+                                                            <div class="col">280,200</div>
+                                                            <div class="col text-danger">-28,020</div>
+                                                            <div class="col text-danger">-42,030</div>
+                                                            <div class="col text-primary">210,150</div>
+                                                            <div class="col">
+                                                                <div class="text-primary">정산 완료</div>
+                                                                <span>2024.09.25</span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                
+                                                <div class="row">
+                                                    <div class="col">
+                                                        <div class="row mt-1 text-center border-top border-bottom align-items-center">
+                                                            <div class="col">2024.07.03</div>
+                                                            <div class="col">94,300</div>
+                                                            <div class="col text-danger">-9,430</div>
+                                                            <div class="col text-danger">-14,145</div>
+                                                            <div class="col text-primary">70,725</div>
+                                                            <div class="col">
+                                                                <div class="text-primary">정산 완료</div>
+                                                                <span>2024.08.10</span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                
+                                                
+          
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+          </div>
+        </div>
+        <div th:replace="~{common/navi::popup}"></div>
+        <script>
+                document.addEventListener('DOMContentLoaded', (event) => {
+                // Sample data for the last 7 days
+                const salesData = {
+                    labels: ['Day 1', 'Day 2', 'Day 3', 'Day 4', 'Day 5', 'Day 6', 'Day 7'],
+                    datasets: [{
+                        label: 'Sales (in USD)',
+                        data: [150, 200, 250, 300, 350, 400, 450],
+                        backgroundColor: 'rgba(54, 162, 235, 0.2)',
+                        borderColor: 'rgba(54, 162, 235, 1)',
+                        borderWidth: 1
+                    }]
+                };
+            
+                // Configuring the Chart
+                const config = {
+                    type: 'line',
+                    data: salesData,
+                    options: {
+                        responsive: true,
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                };
+            
+                // Render the Chart
+                const ctx = document.getElementById('salesChart').getContext('2d');
+                new Chart(ctx, config);
+            });
+        </script>
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    </body>
+</html>

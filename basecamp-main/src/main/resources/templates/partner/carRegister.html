@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <!-- Font Awesome -->
+    <script src="https://kit.fontawesome.com/7b271bba58.js" crossorigin="anonymous"></script>
+    <!-- Google Material Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+    <!-- partner 오른쪽  본문 css -->
+    <link href="/public/css/campingcar/right-content.css" rel="stylesheet">
+    <link href="/public/css/common.css" rel="stylesheet">
+    <!-- 이미지 js -->
+    <script src="/public/js/util.js"></script>
+
+</head>
+<body>
+    <div th:replace="~{partner/carNavi::topNavi}"></div>
+
+    <div class="container-fluid">
+        <div class="row">
+            <div th:replace="~{partner/carNavi::leftNavi}"></div>
+            <!-- right -->
+            <div class="col right bg-body-secondary" style="padding-top: 55px;">
+                <div class="row py-3 px-4 d-flex align-items-center bg-white">
+                    <div class="col-0"></div>
+                    <div class="col fs-6 fw-semibold">
+                        차량등록
+                    </div>
+                </div>
+                <!-- 본문내용(templets) -->
+                <div class="row px-4"th:if="${session.sessionCaravanInfo != null}">
+                    <form class="col" method="post" action="/partner/carRegisterProgress" id="registrationForm" enctype="multipart/form-data">
+                        <div class="row">
+                            <div class="col pt-3">
+                                <input type="hidden" name="rental_company_id" th:value="${session.sessionCaravanInfo.id}">
+                                <ul class="nav flex-column nav-pills rounded-3 shadow-sm" style="background-color: white;">
+                                    <li class="nav-item">
+                                        <a class="nav-link active completed" id="nav-step-1" href="#">일반</a> <!-- 디폴트로 첫 번째 탭 활성화 및 체크 표시 -->
+                                    </li>
+                                    <li class="nav-item">
+                                        <a class="nav-link" id="nav-step-2" onclick="goToStep(2)">가격</a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a class="nav-link" id="nav-step-3" onclick="goToStep(3)">예약</a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a class="nav-link" id="nav-step-4" onclick="goToStep(4)">완료</a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a class="nav-link" id="nav-step-5" onclick="goToStep(5)">등록</a>
+                                    </li>
+                                </ul>
+                            </div>
+                            <!-- 1단계 -->
+                            <div id="step-1" class="step-container active px-4">                     
+                                <div class="row">
+                                    <div class="col px-0 pt-3">
+                                        <div class="card">
+                                            <div class="card-body" style="margin-right: 1.8rem;">
+                                                <div class="form-group">
+                                                    <label for="option" class="control-label fw-semibold pb-3">캠핑카 유형</label>
+                                                    <select class="form-select" style="margin-left: 0.75rem;" aria-label="Default select example" id="option" name="category_id">
+                                                        <option th:value="'selectPlease'" th:text="'캠핑카 유형 선택'"></option>
+                                                        <option th:each="carTypeDto : ${carType}" 
+                                                                th:value="${carTypeDto.id}" 
+                                                                th:text="${carTypeDto.name}">
+                                                    </select>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-6 ps-0 pe-2 pt-3"> <!-- 등록 상품명 -->
+                                        <div class="card" style="height: 93%;">
+                                            <div class="card-body" style="margin-right: 1.8rem;">
+                                                <div class="form-group">
+                                                    <label for="product_name" class="control-label fw-semibold pb-3">등록차량명</label>
+                                                    <input name="product_name" type="text" class="form-control custom-bottom-border ps-0" style="margin-left: 0.75rem;" placeholder="등록차량명을 입력하세요" id="product_name" maxlength="200">
+                                                    <div class="new-fs-75" style="color: #7C7B7B; margin-left: 0.75rem;">차량 명칭은 <span class="fw-bold text-danger">최대 200자 내로</span> 입력해 주세요. 간결하고 명확한 명칭이 고객에게 더욱 직관적입니다.</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-6 px-0 pt-3"> <!-- 썸네일 이미지 등록 -->
+                                        <div class="card">
+                                            <div class="card-body" style="margin-right: 1.3rem;">
+                                                <div class="form-group">
+                                                    <div class="">
+                                                        <label for="main_img" class="control-label fw-semibold pb-3"> 썸네일 이미지 </label>
+                                                        <div id="upload_main_image" style="margin-left: 0.75rem;"></div>
+                                                        <div class="new-fs-75">
+                                                            <div style="color: #7C7B7B; margin-left: 0.75rem;">최대 업로드 사이즈 : <span class="fw-bold text-dark">256 MB. 파일</span>을 첨부하세요.</div>
+                                                            <div style="color: #7C7B7B; margin-left: 0.75rem;">파일은 <span class="fw-bold text-dark">JPEG, PNG 형식</span>으로 업로드해 주세요.</div>
+                                                            <div style="color: #7C7B7B; margin-left: 0.75rem;">※ 업로드하는 모든 이미지는 <sapn class="fw-bold text-danger">저작권법을 준수</sapn>해야 하며, <div class="fst-italic fw-bold text-decoration-underline">저작권 침해가 의심되는 경우, <span class="fw-bold text-danger">해당 이미지는 제거</span>될 수 있습니다.</div></div>
+                                                        </div>
+                                                    </div> 
+                                                    <!-- <div class="upload-container" id="main_img">
+                                                        <img id="main_img" alt="썸네일 이미지 미리보기" style="display:none;">
+                                                        <div class="text-center upload-text">이미지를 여기로 드래그 또는 Image 추가를 클릭하세요</div>
+                                                        <input name="car_img" type="file" id="car_img" accept="image/*" style="display:none;">
+                                                    </div> -->
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- 한줄 소개 -->
+                                <div class="row pt-3">
+                                    <div class="col px-0">
+                                        <div class="card">
+                                            <div class="card-body" style="margin-right: 1.8rem;">
+                                                <div class="form-group">
+                                                    <label for="short_description" class="control-label fw-semibold pb-3">한줄 소개</label>
+                                                    <input name="short_description" type="text" class="form-control custom-bottom-border ps-0" style="margin-left: 0.75rem;" placeholder="한줄 소개 입력하세요" id="short_description" maxlength="200">
+                                                    <div class="new-fs-75" style="color: #7C7B7B; margin-left: 0.75rem;">한 줄 소개는 <span class="fw-bold text-danger">최대 100자까지</span> 입력 가능합니다. 차량의 핵심 매력을 간단명료하게 표현해 주세요.</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- 상세소개 -->
+                                <div class="row pt-3">
+                                    <div class="col px-0">
+                                        <div class="card">
+                                            <div class="card-body" style="margin-right: 1.8rem;">
+                                                <div class="form-group">
+                                                    <label for="detailed_description" class="control-label fw-semibold pb-3">캠핑카 소개</label>
+                                                    <textarea name="detailed_description" class="form-control" style="margin-left: 0.75rem;" placeholder="해당 차량에 대해 상세하게 소개하세요" id="detailed_description"></textarea>
+                                                    <div class="new-fs-75 ps-1 pt-1" style="color: #7C7B7B; margin-left: 0.75rem;">차량의 상세 정보를 입력할 때는 정확성을 기해 주십시오. 해당 정보는 고객이 차량을 선택하는 중요한 기준이 됩니다.</div>
+                                                    <div class="new-fs-75 ps-1" style="color: #7C7B7B; margin-left: 0.75rem;">모든 필드를 완성하고 정보가 최신 상태인지 확인하세요. 정확하지 않은 정보는 고객의 실망을 초래할 수 있습니다.</div>
+                                                    <div class="new-fs-75 ps-1" style="color: #7C7B7B; margin-left: 0.75rem;"> <span class="fw-bold text-danger">최대 1000자까지</span> 입력 가능합니다.</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- 상세이미지-->
+                                <div class="row pt-3">
+                                    <div class="col px-0">
+                                        <div class="card">
+                                            <div class="card-body" style="margin-right: 1.3rem;">
+                                                <div class="form-group">
+                                                    <label for="detailedImg" class="control-label fw-semibold pb-3">상세 이미지</label>
+                                                    <div id="upload_detailedImg" style="margin-left: 0.75rem;"></div>
+                                                    <div class="new-fs-75" style="margin-left: 0.75rem;">
+                                                        <div style="color: #7C7B7B;">최대 업로드 사이즈 : <span class="fw-bold text-dark">256 MB. 파일</span>을 첨부하세요.</div>
+                                                        <div style="color: #7C7B7B;">파일은 <span class="fw-bold text-dark">JPEG, PNG 형식</span>으로 업로드해 주세요.</div>
+                                                        <div style="color: #7C7B7B;">※ 업로드하는 모든 이미지는 <sapn class="fw-bold text-danger">저작권법을 준수</sapn>해야 하며, <div class="fst-italic fw-bold text-decoration-underline">저작권 침해가 의심되는 경우, <span class="fw-bold text-danger">해당 이미지는 제거</span>될 수 있습니다.</div></div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- 차고지 주소 -->
+                                <div class="row pt-3">
+                                    <div class="col px-0">
+                                        <div class="card">
+                                            <div class="card-body" style="margin-right: 1.8rem;">
+                                                <div class="form-group">
+                                                    <div class="row">
+                                                        <div class="col d-flex-justify-betw">
+                                                            <label for="garage_address" class="control-label fw-semibold pb-3">차고지 주소</label>
+                                                            <div class="form-check" style="margin-left: 0.75rem;">
+                                                                <input type="checkbox" id="sameAsCompAddress" class="form-check-input ps-0">
+                                                                <label for="sameAsCompAddress" class="form-check-label">사업장 주소와 동일</label>
+                                                            </div>
+                                                            <input name="garage_address" type="text" class="form-control custom-bottom-border ps-0" style="margin-left: 0.75rem;" placeholder="차고지 주소를 입력하세요" id="garage_address" maxlength="200">
+                                                            <div class="new-fs-75" style="color: #7C7B7B; margin-left: 0.75rem;">차고지 주소는 정확하게 입력해 주세요. 부정확한 주소는 예약시 고객의 혼란을 야기할 수 있습니다.</div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- 캠핑카 기본 정보 -->
+                                <div class="row pt-3">
+                                    <div class="col px-0">
+                                        <div class="card">
+                                            <div class="card-head fw-semibold py-3 px-3">
+                                                <head>기본정보</head>
+                                                <div class="card-body">
+                                                    <!-- 1박 시간 기준 표기 -->
+                                                    <div class="form-group">
+                                                        <div class="row d-flex justify-content-between">
+                                                            <div class="col">
+                                                                <label for="overnight_stay" class="control-label new-fs-85 fw-semibold pb-3">1박 시간 기준</label>
+                                                                <input name="overnight_stay" type="text" class="form-control custom-bottom-border ps-0" id="overnight_stay" maxlength="5" placeholder="예: 24시간">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <!-- 동승,취침인원 -->
+                                                    <div class="form-group">
+                                                        <div class="row d-flex justify-content-between">
+                                                            <div class="col">
+                                                                <label for="seating_capacity" class="control-label new-fs-85 fw-semibold pb-3">동승인원수</label>
+                                                                <input name="seating_capacity" type="number" class="form-control custom-bottom-border new-fs-85 ps-0" id="seating_capacity" min="1" max="5" placeholder="최대 동승인원수">
+                                                                <div class="new-fs-75" style="color: #7C7B7B;">기준 동승인원까지는 추가 요금을 받지 않습니다.</div>
+                                                            </div>
+                                                            <div class="col">
+                                                                <label for="sleeping_capacity" class="control-label new-fs-85 fw-semibold pb-3">취침인원수</label>
+                                                                <input name="sleeping_capacity" type="number" class="form-control custom-bottom-border new-fs-85 ps-0" id="sleeping_capacity" min="1" max="5" placeholder="최대 취침인원수">
+                                                                <div class="new-fs-75" style="color: #7C7B7B;">기준 취침인원수까지는 추가 요금을 받지 않습니다.</div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <!-- 출고,반납시간 -->
+                                                    <div class="form-group">
+                                                        <div class="row d-flex justify-content-between">
+                                                            <div class="col">
+                                                                <label for="avaid_time" class="control-label new-fs-85 fw-semibold pb-3">출고가능시간</label>
+                                                                <input name="avaid_time" type="time" class="form-control custom-bottom-border ps-0" id="avaid_time">
+                                                            </div>
+                                                            <div class="col">
+                                                                <label for="return_dateTime" class="control-label new-fs-85 fw-semibold pb-3">반납가능시간</label>
+                                                                <input name="return_dateTime" type="time" class="form-control custom-bottom-border ps-0" id="return_dateTime">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <!-- 운전에 관한 조건 -->
+                                                    <div class="form-group">
+                                                        <div class="row d-flex justify-content-between">
+                                                            <div class="col">
+                                                                <label for="driver_license_condition" class="control-label new-fs-85 fw-semibold pb-4">운전자 면허 종류</label>
+                                                                <select class="form-select" aria-label="Default select example" id="driver_license_condition" name="driver_license_id">
+                                                                    <option th:value="'selectPlease'" th:text="'운전자 면허증 선택'"></option>
+                                                                    <option th:each="driverLicenseDto : ${driverLicense}" 
+                                                                            th:value="${driverLicenseDto.id}" 
+                                                                            th:text="${driverLicenseDto.name}">
+                                                                </select>
+                                                            </div>
+                                                            <div class="col">
+                                                                <label for="driver_age_condition" class="control-label new-fs-85 fw-semibold pb-4">운전자 최소 연령</label>
+                                                                <select class="form-select" aria-label="Default select example" id="driver_age_condition" name="driver_age_id">
+                                                                    <option th:value="'selectPlease'" th:text="'운전자 최소 연령 선택'"></option>
+                                                                    <option th:each="driverAgeCondDto : ${driverAge}" 
+                                                                            th:value="${driverAgeCondDto.id}" 
+                                                                            th:text="${driverAgeCondDto.name}">
+                                                                </select>
+                                                            </div>
+                                                            <div class="col">
+                                                                <label for="driver_experience_condition" class="control-label new-fs-85 fw-semibold pb-4">운전자 운전 경력</label>
+                                                                <select class="form-select" aria-label="Default select example" id="driver_experience_condition" name="driver_experience_id">
+                                                                    <option th:value="'selectPlease'" th:text="'운전자 운전 경력 선택'"></option>
+                                                                    <option th:each="driverExpericneceConDto : ${driverExpericnece}" 
+                                                                            th:value="${driverExpericneceConDto.id}" 
+                                                                            th:text="${driverExpericneceConDto.name}">
+                                                                </select>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <!-- 반려동물 동승 가능 여부-->
+                                                    <div class="form-group">
+                                                        <div class="row" style="padding-left: 0.75rem;">
+                                                            <div class="col ps-0">
+                                                                <label for="pet_Friendly" class="control-label new-fs-85 fw-semibold pb-4">반려동물 동승 가능 여부</label>
+                                                                <div class="row d-flex justify-content-between">
+                                                                    <div class="col text-center border rounded-4" style="margin-left: 0.75rem;">
+                                                                        <label for="pet_friendlyYes">
+                                                                            <input name="pet_friendly" type="radio" id="petfriendlyYes" checked value="동승가능">
+                                                                            <div class="row">
+                                                                                <div class="col">
+                                                                                    <span class="material-symbols-outlined">sentiment_excited</span>
+                                                                                    <div id="petfriendlyYes">가능해요</div>
+                                                                                </div>
+                                                                            </div>
+                                                                        </label>
+                                                                    </div>
+                                                                    <div class="col text-center border rounded-4" style="margin-right: 0.75rem;">
+                                                                        <label for="pet_friendlyNo">
+                                                                            <input name="pet_friendly" type="radio" id="pet_friendlyNo" value="동승불가능">
+                                                                            <div class="row">
+                                                                                <div class="col">
+                                                                                    <span class="material-symbols-outlined">sentiment_sad</span>
+                                                                                    <div id="pet_friendlyNo">불가능해요</div>
+                                                                                </div>
+                                                                            </div>
+                                                                        </label>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- 캠핑카 내부 옵션 체크 리스트 -->
+                                <div class="row pt-3">
+                                    <div class="col px-0">
+                                        <div class="card">
+                                            <div class="card-head py-3 px-3">
+                                                <div class="fw-semibold">
+                                                <head> 기본 보유 시설</head></div>
+                                                <div class="card-body">
+                                                    <div th:each="basicFacilitesDto : ${basicFacilities}"class="form-check">
+                                                        <label class="form-check-label" th:for="'option' + ${basicFacilitesDto.id}" th:text="${basicFacilitesDto.name}"></label>
+                                                        <input class="form-check-input" name="basicFacilites_id" type="checkbox" th:id="'option' + ${basicFacilitesDto.id}" th:value="${basicFacilitesDto.id}">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- 계속하기 -->
+                                <div class="row pt-3">
+                                    <div class="col px-0">
+                                        <button class="btn btn-dark float-end" onclick="nextStep(event)">계속하기</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- 2단계 -->
+                            <div id="step-2" class="step-container px-4">
+                                <!-- 캠핑카 기본 정보 -->
+                                <div class="row pt-3">
+                                    <div class="col px-0">
+                                        <div class="card">
+                                            <div class="card-head fw-semibold py-3 px-3">
+                                                <head>가격정보</head>
+                                                <div class="card-body">
+                                                    <!-- 각종 기간 설정 안내 고지  -->
+                                                    <div class="form-group">
+                                                        <div class="row">
+                                                            <div class="col margin-0">
+                                                                <div class="alert alert-info border-5 border-top-0 border-end-0 border-bottom-0 border-primary-subtle fw-normal new-fs-9" style="background: #FAFAFA;">
+                                                                    성수기 등 각종 기간 설정은 <span style="color: blue;">성수기/휴일 관리</span>에서 가능합니다.
+                                                                    기간명에 체크하지 않으면 해당 기간으로 설정되어도 비수기 가격으로 설정됩니다.
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <!-- 차량 대여료(비수기,성수기) -->
+                                                    <div class="form-group">
+                                                        <div class="row new-fs-85 fw-normal text-secondary d-flex justify-content-between">
+                                                            <div class="col-1"></div>
+                                                            <div class="col text-start">
+                                                                <label for="rental_fee_weekdays" class="control-label new-fs-85 fw-bold">주중/평일</label>
+                                                                <span class="new-fs-7 text-dark">(평일은 월요일~목요일까지 해당됩니다.)</span>
+                                                            </div>
+                                                            <div class="col text-start">
+                                                                <label for="rental_fee_weekend" class="control-label new-fs-85 fw-bold">주말</label>
+                                                                <span class="new-fs-7" style="color: #7C7B7B;">(평일 금요일~주말 일요일까지 해당됩니다.)</span>
+                                                            </div>
+                                                        </div>
+                                                        <div class="row mt-2 new-fs-85 pb-3">
+                                                            <div class="col-1 py-2">
+                                                                <div class="form-check">
+                                                                    <input class="form-check-input" type="checkbox" checked value="비수기" id="offSeason">
+                                                                    <label class="form-check-label" for="offSeason">
+                                                                        비수기
+                                                                    </label>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col">
+                                                                <input name="rental_fee_weekdays" type="text" class="form-control custom-bottom-border new-fs-85 ps-0" id="rental_fee_weekdays_off" placeholder="KRW 0">
+
+                                                            </div>
+                                                            <div class="col">
+                                                                <input name="rental_fee_weekend" type="text" class="form-control custom-bottom-border new-fs-85 ps-0" id="rental_fee_weekend_off" placeholder="KRW 0">
+                                                            </div>
+                                                        </div>
+                                                        <div class="row mt-2 new-fs-85 pb-3">
+                                                            <div class="col-1 py-2">
+                                                                <div class="form-check">
+                                                                    <input class="form-check-input" type="checkbox" value="성수기" id="peakSeason">
+                                                                    <label class="form-check-label" for="peakSeason">
+                                                                        성수기
+                                                                    </label>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col">
+                                                                <input name="weekdays_price" type="text" class="form-control custom-bottom-border new-fs-85 ps-0" id="rental_fee_weekdays_peak" placeholder="KRW 0">
+                                                            </div>
+                                                            <div class="col">
+                                                                <input name="weekend_price" type="text"  class="form-control custom-bottom-border new-fs-85 ps-0" id="rental_fee_weekend_peak" placeholder="KRW 0">
+                                                            </div>
+                                                        </div>
+                                                        <div class="row mt-2 new-fs-85 pb-3">
+                                                            <div class="col-1 py-2">
+                                                                <div class="form-check">
+                                                                    <input class="form-check-input" type="checkbox" value="준성수기" id="semiPeakSeason">
+                                                                    <label class="form-check-label" for="semiPeakSeason">
+                                                                        준성수기
+                                                                    </label>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col">
+                                                                <input type="text" class="form-control custom-bottom-border new-fs-85 ps-0" id="rental_fee_weekdays_semi_peak" placeholder="KRW 0">
+                                                            </div>
+                                                            <div class="col">
+                                                                <input type="text" class="form-control custom-bottom-border new-fs-85 ps-0" id="rental_fee_weekend_semi_peak" placeholder="KRW 0">
+                                                            </div>
+                                                        </div>
+                                                        <div class="row mt-2 new-fs-85 pb-3">
+                                                            <div class="col-1 py-2">
+                                                                <div class="form-check">
+                                                                    <input class="form-check-input" type="checkbox" value="할인기간" id="discountPeriod">
+                                                                    <label class="form-check-label" for="discountPeriod">
+                                                                        할인기간
+                                                                    </label>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col">
+                                                                <input type="text" class="form-control custom-bottom-border new-fs-85 ps-0" id="rental_fee_weekdays_discount" placeholder="KRW 0">
+                                                            </div>
+                                                            <div class="col">
+                                                                <input type="text" class="form-control custom-bottom-border new-fs-85 ps-0" id="rental_fee_weekend_discount" placeholder="KRW 0">
+                                                            </div>
+                                                        </div>
+                                                        <div class="row mt-2 new-fs-85">
+                                                            <div class="col-1 py-2">
+                                                                <div class="form-check">
+                                                                    <input class="form-check-input" type="checkbox" value="" id="designatedPeriod">
+                                                                    <label class="form-check-label" for="designatedPeriod">
+                                                                        지정기간
+                                                                    </label>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col">
+                                                                <input type="text" class="form-control custom-bottom-border new-fs-85 ps-0" id="rental_fee_weekdays_designated" placeholder="KRW 0">
+                                                            </div>
+                                                            <div class="col">
+                                                                <input type="text" class="form-control custom-bottom-border new-fs-85 ps-0" id="rental_fee_weekend_designated" placeholder="KRW 0">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- 뒤로가기 계속하기 -->
+                                <div class="row pt-3">
+                                    <div class="col px-0">
+                                        <button class="btn btn-secondary" onclick="previousStep(event)">뒤로가기</button>
+                                        <button class="btn btn-dark float-end" onclick="nextStep(event)">계속하기</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- 3단계 -->
+                            <div id="step-3" class="step-container  px-4">
+                                <div class="row pt-3">
+                                    <div class="col px-0">
+                                        <div class="card">
+                                            <div class="card-head fw-semibold py-3 px-3">
+                                                <head>예약하기</head>
+                                                <div class="card-body">
+                                                    <!-- 바로가기 예약하기 활성화 여부-->
+                                                    <div class="form-group">
+                                                        <div class="row">
+                                                            <div class="col">
+                                                                <label for="is_opened" class="control-label new-fs-85 fw-semibold pb-3">바로가기 예약 활성화</label>
+                                                                <div class="row d-flex justify-content-between">
+                                                                    <div class="col text-center border rounded-4" style="margin-left: 0.75rem;">
+                                                                        <label for="is_openedYes" class="control-label new-fs-85 fw-semibold">
+                                                                            <input name="is_opened" type="radio" id="is_openedYes" checked value="Yes">
+                                                                            <div class="row">
+                                                                                <div class="col">
+                                                                                    <span class="material-symbols-outlined">event_available</span>
+                                                                                    <div class="">Yes</div>
+                                                                                </div>
+                                                                            </div>
+                                                                        </label>
+                                                                    </div>  
+                                                                    <div class="col text-center border rounded-4" style="margin-right: 0.75rem;">
+                                                                        <label for="is_openedNo" class="control-label new-fs-85 fw-semibold">
+                                                                            <input name="is_opened" type="radio" id="is_openedNo" value="No">
+                                                                            <div class="row">
+                                                                                <div class="col">
+                                                                                    <span class="material-symbols-outlined">event_busy</span>
+                                                                                    <div class="">No</div>
+                                                                                </div>
+                                                                            </div>
+                                                                        </label>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <!-- 최소 가능 일수 -->
+                                                    <div class="form-group">
+                                                        <div class="row d-flex justify-content-between">
+                                                            <div class="col">
+                                                                <label for="min" class="control-label new-fs-85 fw-semibold pb-3">최소 예약 일수</label>
+                                                                    <input type="number" class="form-control custom-bottom-border new-fs-85 ps-0" id="min" min="1" max="5">
+                                                                    <div class="new-fs-75" style="color: #7C7B7B;">허용 가능한 <span class="text-danger">최소 예약 기간</span>을 입력합니다.</div>
+                                                                </label>
+                                                            </div>
+                                                            <div class="col">
+                                                                <label for="max" class="control-label new-fs-85 fw-semibold pb-3">최대 예약 일수</label>
+                                                                    <input type="number" class="form-control custom-bottom-border new-fs-85 ps-0" id="max" min="1" max="5">
+                                                                    <div class="new-fs-75" style="color: #7C7B7B;">허용 가능한 <span class="text-danger">최대 예약 기간</span>을 입력합니다.</div>
+                                                                </label> 
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- 취소 규정 -->
+                                <div class="row pt-3">
+                                    <div class="col px-0">
+                                        <div class="card">
+                                            <div class="card-body me-4">
+                                                <!-- 취소 규정-->
+                                                <div class="form-group">
+                                                    <div class="row">
+                                                        <div class="col">
+                                                            <label for="cancellationPolicy" class="control-label fw-semibold pb-3">취소 규정</label>
+                                                            <textarea id="cancellationPolicy" class="form-control" style="margin-left: 0.75rem;" rows="3" cols="50" name="cancellation_policy" readonly>- 출발일 기준 7일전 취소시: 80% 환불
+- 출발일 기준 6일~4일전 취소시: 50% 환불 
+- 출발일 기준 3일~당일 취소시: 환불 불가
+                                                            </textarea>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- 뒤로가기 계속하기 -->
+                                <div class="row pt-3">
+                                    <div class="col px-0">
+                                        <button class="btn btn-secondary" onclick="previousStep(event)">뒤로가기</button>
+                                        <button class="btn btn-dark float-end" onclick="nextStep(event)">계속하기</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 완료 하기 -->
+                            <div id="step-4" class="step-container px-4">
+                                <div class="row">
+                                    <div class="col py-5 text-center" >
+                                        <div class="row justify-content-center">
+                                            <div class="col-auto rounded-circle bg-black d-flex align-items-center justify-content-center" style="width: 85px; height: 80px;">
+                                                <i class="fas fa-paper-plane fa-2xl" style="color: white; padding: 15px;"></i> <!-- fa-3x 클래스로 크기 조절 -->
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col fw-semibold pt-3">작성하신 내용으로 등록을 진행하시겠습니까?</div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col new-fs-85 pt-2" style="color: #7C7B7B;">작성하신 내용으로 등록절차가 진행되며, 추후 언제든 수정이 가능합니다.</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- 뒤로가기 계속하기 -->
+                                <div class="row pt-3">
+                                    <div class="col px-0">
+                                        <button class="btn btn-secondary" onclick="previousStep(event)">뒤로가기</button>
+                                        <button class="btn btn-dark float-end" onclick="nextStep(event)">계속하기</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="step-5" class="step-container px-4">
+                                <div class="row">
+                                    <div class="col py-5 text-center" >
+                                        <div class="row justify-content-center">
+                                            <div class="col-auto rounded-circle bg-black d-flex align-items-center justify-content-center" style="width: 85px; height: 80px;">
+                                                <i class="fa-solid fa-check fa-2xl" style="color: white; padding: 20px;"></i>></i>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col fw-semibold pt-3">등록이 완료되었습니다</div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col new-fs-85 pt-2" style="color: #7C7B7B;">등록하신 내용을 캠박 팀에서 검토하며, 이상이 없을 시 1영업일 이내로 게시가 완료됩니다.</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row pt-3">
+                                    <div class="col px-0">
+                                        <button class="btn btn-secondary" onclick="previousStep(event)">뒤로가기</button>
+                                        <button class="btn btn-dark float-end" type="submit">등록 완료</button>
+                                    </div>
+                                </div>
+                            </div>                            
+
+                            <!-- progress-bar -->
+                            <div class="row pt-3 ps-4 pe-0">
+                                <div class="col px-0">
+                                    <div class="progress">
+                                        <div id="progress-bar" class="progress-bar bg-primary" role="progressbar" style="width: 20%">1 / 5</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+ 
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.min.js"></script>
+    <script src="/public/js/campingcar/partnermain.js"></script>
+    <!-- 차량 등록 JS -->
+    <script src="/public/js/campingcar/carRegister.js"></script>
+    <!-- 이미지 upload 공용 js -->
+    <script src="/public/js/uploader.js"></script>
+    <script>
+    createUploader("main_image");
+    createMultipleUploader("detailedImg",10);
+    
+    // "사업장 주소와 동일" 체크박스 기능 구현
+    document.addEventListener("DOMContentLoaded", function() {
+        const compAddress = '[[${session.sessionCaravanInfo != null ? session.sessionCaravanInfo.comp_address : ""}]]';
+        const detailedAddress = '[[${session.sessionCaravanInfo != null ? session.sessionCaravanInfo.comp_detailed_address : ""}]]';
+
+        const sameAsCompAddressCheckbox = document.getElementById('sameAsCompAddress');
+        const garageAddress = document.getElementById('garage_address');
+
+        sameAsCompAddressCheckbox.addEventListener('change', function() {
+            if (this.checked) {
+                garageAddress.value = compAddress + ', ' + detailedAddress;
+            } else {
+                garageAddress.value = '';
+            }
+        });
+    });
+    </script>
+</body>
+</html>

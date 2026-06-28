@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org:">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>예약하기</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <!-- Google Material Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+    <link href="/public/css/common.css" rel="stylesheet">
+    <link href="/public/css/basecamp.css" rel="stylesheet">
+    <script src="/public/js/lockLikeMobile.js"></script>
+    <link rel="shotcut icon" href="/public/img/common/campFire.ico" type="image/x-icon">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+        }
+        .carousel-item {
+            width: 100%;
+            height: 100%;
+        }
+        .carousel-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            background-color: #f0f0f0; /* 배경색 추가 (필요 시) */
+        }
+        .section {
+            margin-bottom: 5px;
+            padding: 16px;
+            background-color: #fff;
+            border: 1px solid #e0e0e0;
+        }
+        .section img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+        .section-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        .section-text {
+            font-size: 14px;
+            color: #888;
+            margin-bottom: 8px;
+        }
+        .highlight-text {
+            color: #ff5e57;
+            font-weight: bold;
+        }
+        .final-price {
+            font-size: 24px;
+            font-weight: bold;
+            color: #007aff;
+            text-align: center;
+            margin-bottom: 16px;
+        }
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 16px 0;
+            font-size: 14px;
+        }
+        .info-item:last-child {
+            border-bottom: none;
+        }
+        .info-item-title {
+            color: #333;
+            font-weight: bold;
+        }
+        .info-item-value {
+            color: #555;
+        }
+        .nav-underline {
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 8px;
+        }
+
+        .nav-underline::-webkit-scrollbar {
+            display: none; /* 웹킷 브라우저에서 스크롤바 숨기기 */
+        }
+
+        .nav-underline {
+            -ms-overflow-style: none;
+            scrollbar-width: none; 
+        }
+
+        .nav-item {
+            flex: 0 0 auto;
+        }
+
+        .nav-link {
+            white-space: nowrap;
+            margin-right: 8px;
+            text-decoration: none;
+            color: black;
+            position: relative; /* 상대적 위치 설정으로 자식 요소에 절대 위치를 지정할 수 있도록 함 */
+        }
+
+        .nav-link.active {
+            font-weight: bold;
+            color: black !important;
+            background-color: transparent !important;
+        }
+        .underline-bg {
+            color: inherit;
+            border-bottom: 2px solid #e8e8e8;
+            box-shadow: inset 0 -0.5em 0 #e8e8e8;
+            transition: background .15s cubic-bezier(0.33, 0.66, 0.66, 1);
+        }
+        .dc-inline-block {
+            display: inline-block;
+        }
+
+        .scroll-picker {
+            max-width: 400px;
+        }
+
+        .scroll-picker select {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            appearance: none;
+            height: 3rem; /* 선택 상자의 높이 지정 (3개 항목만 보이도록) */
+        }
+        /* select의 화살표 숨기기 */
+        .scroll-picker select::-ms-expand {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid fixed-top">
+        <div class="row bg-white align-items-center py-2 border-bottom">
+            <div class="col-auto px-0">
+                <button class="border-0 bg-transparent d-flex align-items-center text-dark">
+                    <span class="material-symbols-outlined" onclick="history.back();" style="cursor: pointer;">arrow_back</span>
+                </button>
+            </div>
+            <div class="col text-center">
+                <h5 class="mb-0 fw-semibold" style="font-size: 16px;">예약하기</h5>
+            </div>
+            <div class="col-1 me-3">
+            </div>
+        </div>
+    </div>
+    <form  method="post" enctype="multipart/form-data">
+        <div class="container">
+            <div class="row">
+                <div class="col section">
+                    <div class="row new-mt-45">
+                        <div class="col">
+                            <div class="row">
+                                <div class="col fw-medium px-2">
+                                    <span class="new-fs-75 px-2 py-1 rounded" th:text="${campingcarDetails.campingcarDto.car_type_name}" style="background-color: rgb(241,244,249); color: rgb(123,139,171);"></span>
+                                </div>
+                            </div>
+                            <div class="row mt-2">
+                                <div class="col">
+                                    <div class="fw-semibold fs-6" th:text="${campingcarDetails.campingcarDto.product_name}"></div>
+                                </div>
+                            </div>
+                            <div class="row align-items-center">
+                                <div class="col d-flex align-items-center">
+                                    <span class="material-symbols-outlined fs-6" style="color: #424346;">home</span>
+                                    <span class="new-fs-85" th:text="${campingcarDetails.campingcarDto.comp_name}" style="color: #666666;"></span>
+                                </div>
+                            </div>
+                            <div class="row form-group">
+                                <div class="col py-2">
+                                    <div class="row">
+                                        <div class="col">
+                                            <div class="row">
+                                                <div class="col-7 pe-0"> 
+                                                    <label for="selectdate" class="fw-semibold fs-5 underline-bg dc-inline-block">이용시간</label> 
+                                                </div>
+                                                <div class="col px-0 d-flex justify-content-end">
+                                                    <button id="selectdate" class="d-flex align-items-center px-0 new-fs-85 fw-medium border-0 bg-white" 
+                                                    type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasBottom" aria-controls="offcanvasBottom" style="color: #666;">
+                                                        <span class="text-danger text-center">*</span><span>날짜선택하기</span> <!-- 텍스트 -->
+                                                        <span class="material-symbols-outlined" style="font-size: 1rem; color: #666;">chevron_right</span> <!-- 아이콘 -->
+                                                    </button>
+                                                </div>                                               
+                                                <div class="offcanvas offcanvas-bottom px-0 overflow-x-hidden" tabindex="-1" id="offcanvasBottom" aria-labelledby="offcanvasBottomLabel">
+                                                    <div class="offcanvas-header">
+                                                        <div class="offcanvas-title fs-6 fw-bold" id="offcanvasBottomLabel">캠핑카 예약 이용시간</div>
+                                                        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+                                                    </div>
+                                                    <div class="offcanvas-body position-relative pb-5 overflow-x-hidden"> <!-- position-relative 추가 -->
+                                                        <div class="row pt-3">
+                                                            <!-- 대여 시간 -->
+                                                            <div class="col">
+                                                                <div class="row">
+                                                                    <div class="col d-flex align-items-center">
+                                                                        <div class="fs-5 fw-semibold d-flex justify-content-center">대여 시간</div>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="row scroll-picker my-4 mx-2 d-flex justify-content-between border border-primary border-start-0 border-end-0">
+                                                                    <div class="col-6 px-0 d-flex justify-center">
+                                                                        <select class="form-select fs-6 text-center w-100 border border-0 overflow-y-auto" id="startDate"></select>
+                                                                    </div>
+                                                                    <div class="col-3 px-0 d-flex justify-center">
+                                                                        <select class="form-select fs-6 text-center w-100 border border-0 overflow-y-auto" id="startHour"></select>
+                                                                    </div>
+                                                                    <div class="col-3 px-0 d-flex justify-center">
+                                                                        <select class="form-select fs-6 text-center w-100 border border-0 overflow-y-auto" id="startMinute"></select>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    
+                                                        <!-- 반납 시간 -->
+                                                        <div class="row pt-2 pb-3">
+                                                            <div class="col">
+                                                                <div class="row">
+                                                                    <div class="col d-flex align-items-center">
+                                                                        <div class="fs-5 fw-semibold d-flex justify-content-center">반납 시간</div>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="row scroll-picker my-4 mx-2 d-flex justify-content-between border border-primary border-start-0 border-end-0">
+                                                                    <div class="col-6 px-0 d-flex justify-center">
+                                                                        <select class="form-select fs-6 text-center w-100 border border-0 overflow-y-auto" id="endDate"></select>
+                                                                    </div>
+                                                                    <div class="col-3 px-0 d-flex justify-center">
+                                                                        <select class="form-select fs-6 text-center w-100 border border-0 overflow-y-auto" id="endHour"></select>
+                                                                    </div>
+                                                                    <div class="col-3 px-0 d-flex justify-center">
+                                                                        <select class="form-select fs-6 text-center w-100 border border-0 overflow-y-auto" id="endMinute"></select>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    
+                                                        <!-- 버튼을 오프캔버스 하단에 고정 -->
+                                                        <div class="row position-absolute bottom-0 w-100 overflow-x-hidden" style="left: 11px;right: 11px;">
+                                                            <div class="col px-0">
+                                                                <button class="btn btn-lg fw-semibold text-white w-100 rounded-0" 
+                                                                type="button" style="background-color: #00B8FF; height: 3.5rem; border: none; padding: 0;" 
+                                                                onclick="inputReservationDate()">확인</button>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    
+                                                </div>
+                                                <!-- 오프캔버스끝 -->
+                                            </div>
+                                            <div class="row pt-3" id="reservationDetails" style="display: none;">
+                                                <div class="col">
+                                                    <div class="row">
+                                                        <div class="col">
+                                                            <span class="new-fs-9 fw-medium" style="color: #00B8FF;">대여 날짜 : </span><span class="new-fs-9 fw-normal" id="displayStartDate"></span>
+                                                        </div>
+                                                    </div>
+                                                    <div class="row pt-2">
+                                                        <div class="col">
+                                                            <span class="new-fs-9 fw-medium" style="color: #00B8FF;">반납 날짜 : </span><span class="new-fs-9 fw-normal" id="displayEndDate"></span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <!-- 숨겨진 input 요소를 추가하여 선택한 날짜와 시간을 폼 데이터로 저장 -->
+                                            <input type="hidden" id="startDateInput" name="start_date">
+                                            <input type="hidden" id="endDateInput" name="end_date">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- 렌트카 회사 정보 -->
+                            <div class="row">
+                                <div class="col">
+                                    <div class="row py-3">
+                                        <div class="col d-flex justify-content-center">
+                                            <button id="toggleButton"  class="btn btn-light new-fs-85 fw-medium" type="button" data-bs-toggle="collapse" data-bs-target="#collapseExample" aria-expanded="true" aria-controls="collapseExample"  style="--bs-btn-padding-y: .25rem; --bs-btn-padding-x: .5rem; --bs-btn-font-size: .75rem; color: #666;">더보기</button>
+                                        </div>
+                                    </div>
+                                    <div class="collapse" id="collapseExample">
+                                        <div class="row ps-3 mb-3 pt-3" >
+                                            <div class="col-2 d-flex align-items-start info-item">
+                                                <span class="fw-semibold new-fs-85">차량정보</span>
+                                            </div>
+                                            <div class="col-10">
+                                                <div class="fw-normal d-flex flex-wrap aling-items-center fs-6" style="word-break: break-word; color: #424346;">
+                                                    <div class="d-flex align-itmes-center new-fs-75">
+                                                        <span class="material-symbols-outlined light-icon" style="color: #7B8BAB;">badge</span>
+                                                        <span class="pe-4 pt-1 fw-semibold" style="color: #666;" th:text="${campingcarDetails.campingcarDto.driver_license_name}"></span>
+                                                    </div>
+                                                    <div class="d-flex align-items-center new-fs-75">
+                                                        <span class="material-symbols-outlined light-icon" style="color: #7B8BAB;">airline_seat_recline_extra</span>
+                                                        <span class="pe-4 pt-1 fw-semibold" style="color: #666;" th:text="${campingcarDetails.campingcarDto.driver_age_condition_name}"></span>
+                                                    </div>
+                                                    <div class="d-flex align-items-center new-fs-75">
+                                                        <span class="material-symbols-outlined light-icon" style="color: #7B8BAB;">directions_car</span>
+                                                        <span class="pe-4 pt-1 fw-semibold" style="color: #666;" th:text="${campingcarDetails.campingcarDto.driver_experience_condition_name}"></span>
+                                                    </div>
+                                                    <div class="d-flex align-items-center new-fs-75">
+                                                        <span class="material-symbols-outlined light-icon" style="color: #7B8BAB;">groups</span>
+                                                        <span class="pe-4 pt-1 fw-semibold" style="color: #666;" th:text="'동승인원 ' + ${campingcarDetails.campingcarDto.seating_capacity} + '명'"></span>
+                                                    </div>
+                                                    <div class="d-flex align-items-center new-fs-75">
+                                                        <span class="material-symbols-outlined light-icon" style="color: #7B8BAB;">bedroom_parent</span>
+                                                        <span class="pe-4 pt-1 fw-semibold" style="color: #666;" th:text="'취침인원 ' + ${campingcarDetails.campingcarDto.sleeping_capacity} + '명'"></span>
+                                                    </div>
+                                                    <div class="d-flex align-items-center new-fs-75">
+                                                        <span class="material-symbols-outlined light-icon" style="color: #7B8BAB;">Pets</span>
+                                                        <span class="pe-4 pt-1 fw-semibold" style="color: #666;" th:text="'반려동물 ' + ${campingcarDetails.campingcarDto.pet_friendly}"></span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row pt-3 ps-3 border-top">
+                                            <div class="col-2 d-flex align-items-center info-item">
+                                                <span class="fw-semibold new-fs-85">차량옵션</span>
+                                            </div>
+                                            <div class="col-10">
+                                                <div class="d-flex flex-wrap aling-items-center fs-6">
+                                                    <span class="d-flex align-items-center pe-2 mb-2 fw-normal" th:each="facility : ${facilities}" style="word-break: break-word;color: #424346;">
+                                                        <!-- <span th:text="${facility.name}"></span> -->
+                                                        <span th:if="${facility.name} == '화장실'" class="d-flex align-items-center new-fs-75">
+                                                            <span class="material-symbols-outlined light-icon" style="color: #7B8BAB;">wc</span>
+                                                            <span class="pe-4 pt-1 fw-semibold" style="color: #666;">화장실</span>
+                                                        </span>
+                                                        <span th:if="${facility.name} == '샤워실'" class="d-flex align-items-center new-fs-75">
+                                                            <span class="material-symbols-outlined light-icon" style="color: #7B8BAB;">shower</span>
+                                                            <span class="pe-4 pt-1 fw-semibold" style="color:#666">샤워실</span>
+                                                        </span>
+                                                        <span th:if="${facility.name} == '침대'" class="d-flex align-items-center new-fs-75">
+                                                            <span class="material-symbols-outlined light-icon" style="color: #7B8BAB;">bed</span>
+                                                            <span class="pe-4 pt-1 fw-semibold" style="color: #666;">침대</span>
+                                                        </span>
+                                                        <span th:if="${facility.name} == '싱크대'" class="d-flex align-items-center new-fs-75">
+                                                            <span class="material-symbols-outlined light-icon" style="color: #7B8BAB;">kitchen</span>
+                                                            <span class="pe-4 pt-1 fw-semibold" style="color: #666;">싱크대</span>
+                                                        </span>
+                                                        <span th:if="${facility.name} == '인덕션'" class="d-flex align-items-center new-fs-75">
+                                                            <span class="material-symbols-outlined light-icon" style="color: #7B8BAB;">local_dining</span>
+                                                            <span class="pe-4 pt-1 fw-semibold" style="color: #666;">인덕션</span>
+                                                        </span>
+                                                        <span th:if="${facility.name} == '가스레인지'" class="d-flex align-items-center new-fs-75">
+                                                            <span class="material-symbols-outlined light-icon" style="color: #7B8BAB;">local_fire_department</span>
+                                                            <span class="pe-4 pt-1 fw-semibold" style="color: #666;">가스레인지</span>
+                                                        </span>
+                                                        <span th:if="${facility.name} == '전기레인지'" class="d-flex align-items-center new-fs-75">
+                                                            <span class="material-symbols-outlined light-icon" style="color: #7B8BAB;">microwave</span>
+                                                            <span class="pe-4 pt-1 fw-semibold" style="color: #666;">전기레인지</span>
+                                                        </span>
+                                                        <span th:if="${facility.name} == '냉장고'" class="d-flex align-items-center new-fs-75">
+                                                            <span class="material-symbols-outlined light-icon" style="color: #7B8BAB;">kitchen</span>
+                                                            <span class="pe-4 pt-1 fw-semibold" style="color: #666;">냉장고</span>
+                                                        </span>
+                                                        <span th:if="${facility.name} == '온수기'" class="d-flex align-items-center new-fs-75">
+                                                            <span class="material-symbols-outlined light-icon" style="color: #7B8BAB;">hot_tub</span>
+                                                            <span class="pe-4 pt-1 fw-semibold" style="color: #666;">온수기</span>
+                                                        </span>
+                                                        <span th:if="${facility.name} == '테이블'" class="d-flex align-items-center new-fs-75">
+                                                            <span class="material-symbols-outlined light-icon" style="color: #7B8BAB;">table_bar</span>
+                                                            <span class="pe-4 pt-1 fw-semibold" style="color: #666;">테이블</span>
+                                                        </span>
+                                                        <span th:if="${facility.name} == 'TV'" class="d-flex align-items-center new-fs-75">
+                                                            <span class="material-symbols-outlined light-icon" style="color: #7B8BAB;">tv</span>
+                                                            <span class="pe-4 pt-1 fw-semibold" style="color: #666;">TV</span>
+                                                        </span>
+                                                        <span th:if="${facility.name} == '에어컨'" class="d-flex align-items-center new-fs-75">
+                                                            <span class="material-symbols-outlined light-icon" style="color: #7B8BAB;">ac_unit</span>
+                                                            <span class="pe-4 pt-1 fw-semibold" style="color: #666;">에어컨</span>
+                                                        </span>
+                                                        <span th:if="${facility.name} == '무시동히터'" class="d-flex align-items-center new-fs-75">
+                                                            <span class="material-symbols-outlined light-icon" style="color: #7B8BAB;">water_heater</span>
+                                                            <span class="pe-4 pt-1 fw-semibold" style="color: #666;">무시동히터</span>
+                                                        </span>
+                                                    </span>      
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <input type="hidden" th:value="${campingcarDetails.campingcarDto.id}" name="product_id">
+        <div class="container">
+            <!-- 최초 고객 일 때, isRentUser가 false이면 실행 -->
+            <div class="row section" th:if="${!isRentUser}">
+                <div class="col form-group px-1 0mx-0">
+                    <div class="row">
+                        <div class="col section-title">
+                            <span class="fs-5 fw-semibold">예약자 정보</span>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col">
+                            <label for="driver_number" class="control-label new-fs-85 fw-semibold pb-1" style="font-size: 0.875rem;">운전자면허증 번호</label>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col pb-4">
+                            <input name="driver_license_number"  type="text" class="form-control" placeholder="운번자면허증 번호를 입력해주세요" id="driver_number">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col">
+                            <label for="driver_license_condition" class="control-label new-fs-85 fw-semibold pb-1" style="font-size: 0.875rem;">운전자 면허 종류</label>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col pb-4">
+                            <select class="form-select" aria-label="Default select example" id="driver_license_condition" name="driver_license_id">
+                                <option th:value="'selectPlease'" th:text="'운전자 면허증 선택'"></option>
+                                <option th:each="driverLicenseDto : ${driverLicense}" 
+                                        th:value="${driverLicenseDto.id}" 
+                                        th:text="${driverLicenseDto.name}">
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col">
+                            <label for="driver_age_condition" class="control-label new-fs-85 fw-semibold pb-1" style="font-size: 0.875rem;">운전자 최소 연령</label>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col pb-4">
+                            <select class="form-select" aria-label="Default select example" id="driver_age_condition" name="driver_age_id">
+                                <option th:value="'selectPlease'" th:text="'운전자 최소 연령 선택'"></option>
+                                <option th:each="driverAgeCondDto : ${driverAge}" 
+                                        th:value="${driverAgeCondDto.id}" 
+                                        th:text="${driverAgeCondDto.name}">
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col">
+                            <label for="driver_experience_condition" class="control-label new-fs-85 fw-semibold pb-1" style="font-size: 0.875rem;">운전자 운전 경력</label>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col pb-4">
+                            <select class="form-select" aria-label="Default select example" id="driver_experience_condition" name="driver_experience_id">
+                                <option th:value="'selectPlease'" th:text="'운전자 운전 경력 선택'"></option>
+                                <option th:each="driverExpericneceConDto : ${driverExpericnece}" 
+                                        th:value="${driverExpericneceConDto.id}" 
+                                        th:text="${driverExpericneceConDto.name}">
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col">
+                            <label for="driverFile" class="form-label new-fs-85 fw-semibold pb-1" style="font-size: 0.875rem;">운전 면허증 사진</label>
+                        </div>
+                    </div>
+                    <div class="row pb-4" style="padding-left: 0.75rem; padding-right: 0.75rem;">
+                        <input class="form-control" type="file" id="driverFile" style="font-size: 0.875rem;" placeholder="운전면허증을 등록하세요" name="driveImage" accept="image/*">
+                        </div>
+                    </div>
+                    
+                    <div class="row mx-0 px-1">
+                        <div class="col p-1 border border-warning border-3 rounded text-center">
+                            <div class="row">
+                                <div class="col">
+                                    <div class="d-flex justify-content-center align-items-center text-center">
+                                        <span class="material-symbols-outlined" style="font-size: 48px;">person_apron</span>
+                                        <span class="text-danger pe-2" style="font-size: 48px;padding-bottom: 0.55rem;">+</span>
+                                        <span class="material-symbols-outlined" style="font-size: 48px;">id_card</span>
+                                    </div>
+                                    <div class="fw-medium new-fs-65">캠핑카 대여시, 운전자는 운전면허증을 꼭 지참해주세요</div>
+                                    <div class="new-fs-6 text-primary fw-semibold">면허증 확인 및 계약서 작성이 필요합니다.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row mx-0 px-1" th:unless="${!isRentUser}">
+                <div class="col border p-4 rounded text-center bg-white">
+                    <div class="row">
+                        <div class="col">
+                            <div class="d-flex justify-content-center align-items-center text-center">
+                                <span class="material-symbols-outlined" style="font-size: 48px;">person_apron</span>
+                                <span class="text-warning pe-2" style="font-size: 48px;padding-bottom: 0.55rem;">+</span>
+                                <span class="material-symbols-outlined" style="font-size: 48px;">id_card</span>
+                            </div>
+                            <div class="fw-medium new-fs-65">캠핑카 대여시, 운전자는 운전면허증을 꼭 지참해주세요</div>
+                            <div class="pt-1 new-fs-7 text-danger fw-semibold text-decoration-underline">*면허증 확인 및 계약서 작성이 필요합니다.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="container">
+            <div class="row section">
+                <div class="col px-0">
+                    <div class="row">
+                        <div class="col">
+                            <div class="row">
+                                <div class="col info-item-title py-2">
+                                    <div class="fs-5 underline-bg dc-inline-block">자동차 보험</div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col info-item">
+                                    <div class=" new-fs-95 fw-medium" style="color: #494949;padding-left: 0.75rem;">대인/대물/자손 보상한도 및 자가부담금</div>
+                                </div>
+                            </div>
+                            <div class="row border border-0" style="padding-left: 0.80rem;padding-right: 0.80rem;">
+                                <div class="col new-fs-9">
+                                    <div class="row text-center bg-light d-flex justify-content-center align-items-center">
+                                        <div class="col py-2 border-end border-bottom" style="background-color: #f1f4f9;">
+                                            <span class="fw-semibold" style="color: #7B8BAB;">구분</span>
+                                        </div>
+                                        <div class="col py-2 border-end border-bottom">
+                                            <span class="fw-semibold" style="color: #666;">보상한도</span>
+                                        </div>
+                                        <div class="col py-2 border-bottom">
+                                            <span class="fw-semibold" style="color: #666;">자기부담금</span>
+                                        </div>
+                                    </div>
+                                    <div class="row text-center d-flex justify-content-center align-items-center">
+                                        <div class="col py-2 border-end border-bottom" style="background-color: #f1f4f9;">
+                                            <span class="fw-bold" style="color: #7B8BAB;">대인1·2</span>
+                                        </div>
+                                        <div class="col py-2 border-end border-bottom d-flex justify-content-center align-items-center">
+                                            <span class="fw-medium new-fs-75" style="color: #666;">무한</span>
+                                        </div>
+                                        <div class="col py-2 border-bottom d-flex justify-content-center align-items-center">
+                                            <span class="fw-medium new-fs-75" style="color: #666;">없음</span>
+                                        </div>
+                                    </div>
+                                    <div class="row text-center">
+                                        <div class="col py-2 border-end border-bottom d-flex justify-content-center align-items-center" style="background-color: #f1f4f9;">
+                                            <span class="fw-bold" style="color: #7B8BAB;">대물</span>
+                                        </div>
+                                        <div class="col py-2 border-end border-bottom d-flex justify-content-center align-items-center">
+                                            <span class="fw-medium new-fs-75" style="color: #666;">최대 2,000만원</span>
+                                        </div>
+                                        <div class="col py-2 border-bottom d-flex justify-content-center align-items-center">
+                                            <span class="fw-medium new-fs-75" style="color: #666;">없음</span>
+                                        </div>
+                                    </div>
+                                    <div class="row text-center">
+                                        <div class="col py-2 border-end d-flex justify-content-center align-items-center" style="background-color: #f1f4f9;">
+                                            <span class="fw-bold" style="color: #7B8BAB;">자손</span>
+                                        </div>
+                                        <div class="col py-2 border-end d-flex justify-content-center align-items-center">
+                                            <span class="fw-medium new-fs-75" style="color: #666;">최대 1,500만원</span>
+                                        </div>
+                                        <div class="col py-2 d-flex justify-content-center align-items-center">
+                                            <span class="fw-medium new-fs-75" style="color: #666;">없음</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row pt-3 ps-1">
+                                <div class="col">
+                                    <div class="text-muted new-fs-65">보험은 현장에서 작성하는 계약서를 기준으로 적용합니다.</div>
+                                    <div class="text-muted new-fs-65">반드시 계약서를 확인해주시기 바랍니다.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col pt-3">
+                            <span class="fw-semibold text-muted new-fs-75">위 내용을 모두 확인하였으며, 예약 하기 버튼을 눌러주세요</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="container">
+            <div class="row pt-2">
+                <div class="col d-grid px-0"  th:if="${!isRentUser}">
+                    <button id="reservationButton"  class="btn btn-dark btn-lg fw-bold btn-bc-dark" formaction="/campingcar/reservationProcess">예약하기</button>
+                </div>
+                <div class="col d-grid px-0" th:unless="${!isRentUser}">
+                    <button class="btn btn-dark btn-lg fw-bold btn-bc-dark" formaction="/campingcar/existingRentUserReservationProcess">예약하기</button>
+                </div>
+            </div>
+        </div>
+    </form> 
+    <!-- footer -->
+    <div th:replace="~{campingcar/campingNavi::footerNavi}"></div>
+    <!-- bottom -->
+    <div th:replace="~{campingcar/campingNavi::bottomNaviBasecamp}"></div>
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.min.js"></script>
+    <script>
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            let reservedDates = []; // 예약된 날짜를 저장하는 변수
+            const currentTime = getCurrentTime(); // 현재 시간을 가져오는 함수
+
+            // 예약된 날짜를 가져와서 초기화
+            reservationById();
+
+            const collapseElement = document.getElementById('collapseExample');
+            const toggleButton = document.getElementById('toggleButton');
+            const initialButtonContainer = toggleButton.parentElement.parentElement.parentElement;
+            const collapseParent = collapseElement.parentElement;
+
+            let isMoved = false; 
+
+            toggleButton.addEventListener('click', function () {
+                if (isMoved) {
+                    initialButtonContainer.appendChild(toggleButton.parentElement.parentElement);
+                    isMoved = false;
+                } else {
+                    collapseParent.appendChild(toggleButton.parentElement.parentElement);
+                    isMoved = true;
+                }
+            });
+
+            // 오프캔버스가 열릴 때마다 DatePicker 초기화
+            const offcanvasElement = document.getElementById('offcanvasBottom');
+            offcanvasElement.addEventListener('shown.bs.offcanvas', function () {
+                initDatePickers(reservedDates);
+            });
+
+            function reservationById() {
+                const productId = document.querySelector('input[name="product_id"]').value;
+                const url = `/api/rent-user/reservationData?product_id=`+productId;
+                console.log(url);
+
+                fetch(url)
+                    .then(response => response.json())
+                    .then(response => {
+                        reservedDates = response.data.reservedDateStrings || [];
+                        console.log(reservedDates);
+                        initDatePickers();
+                    })
+                    .catch(error => {
+                        console.error('예약된 날짜를 가져오는 중 오류 발생:', error);
+                    });
+            }
+
+            function getCurrentTime() {
+                const now = new Date();
+                const hours = now.getHours();
+                const minutes = Math.ceil(now.getMinutes() / 10) * 10;
+                return { hours, minutes };
+            }
+
+            function populateDateOptions(selectElement, startDate, daysToAdd) {
+                selectElement.innerHTML = '';  // 기존 옵션 제거
+                for (let i = 0; i < daysToAdd; i++) {
+                    const optionDate = new Date(startDate);
+                    optionDate.setDate(startDate.getDate() + i);
+
+                    const year = optionDate.getFullYear();
+                    const month = optionDate.getMonth() + 1;
+                    const day = optionDate.getDate();
+                    const dayOfWeek = optionDate.toLocaleDateString('ko-KR', { weekday: 'short' });
+
+                    const optionText = `${year}. ${month}. ${day}.(${dayOfWeek})`;
+                    const optionValue = optionDate.toISOString().split('T')[0];
+
+                    const option = document.createElement('option');
+                    option.value = optionValue;
+                    option.textContent = optionText;
+
+                    if (reservedDates.includes(optionValue)) {
+                        option.disabled = true;
+                        option.classList.add('text-danger');
+                        option.textContent += " 예약불가";
+                    }
+
+                    selectElement.appendChild(option);
+                }
+            }
+
+            function populateHourOptions(selectElement, currentHour) {
+                selectElement.innerHTML = '';  // 기존 옵션 제거
+                for (let i = 0; i < 24; i++) {
+                    const optionText = i.toString().padStart(2, '0');
+                    const option = document.createElement('option');
+                    option.value = i;
+                    option.textContent = optionText;
+                    if (i === currentHour) {
+                        option.selected = true;
+                    }
+                    selectElement.appendChild(option);
+                }
+            }
+
+            function populateMinuteOptions(selectElement, currentMinute) {
+                selectElement.innerHTML = '';  // 기존 옵션 제거
+                for (let i = 0; i < 60; i += 10) {
+                    const optionText = i.toString().padStart(2, '0');
+                    const option = document.createElement('option');
+                    option.value = i;
+                    option.textContent = optionText;
+                    if (i === currentMinute) {
+                        option.selected = true;
+                    }
+                    selectElement.appendChild(option);
+                }
+            }
+
+            function initDatePickers(reservedDates) {
+                const startDate = new Date();
+
+                // 10년치 날짜 추가
+                populateDateOptions(document.getElementById('startDate'), startDate, 365 * 5);
+                populateDateOptions(document.getElementById('endDate'), startDate, 365 * 5);
+                populateHourOptions(document.getElementById('startHour'), currentTime.hours);
+                populateHourOptions(document.getElementById('endHour'), currentTime.hours);
+                populateMinuteOptions(document.getElementById('startMinute'), currentTime.minutes);
+                populateMinuteOptions(document.getElementById('endMinute'), currentTime.minutes);
+            }
+
+            function adjustEndTime() {
+                const startDate = document.getElementById('startDate').value;
+                const startHour = parseInt(document.getElementById('startHour').value, 10);
+                const startMinute = parseInt(document.getElementById('startMinute').value, 10);
+
+                const endDate = document.getElementById('endDate').value;
+                const endHour = parseInt(document.getElementById('endHour').value, 10);
+                const endMinute = parseInt(document.getElementById('endMinute').value, 10);
+
+                const startTime = new Date(`${startDate}T${startHour.toString().padStart(2, '0')}:${startMinute.toString().padStart(2, '0')}`);
+                const endTime = new Date(`${endDate}T${endHour.toString().padStart(2, '0')}:${endMinute.toString().padStart(2, '0')}`);
+
+                if (endTime < startTime || new Date(endDate) < new Date(startDate)) {
+                    document.getElementById('startDate').value = endDate;
+                    document.getElementById('startHour').value = endHour;
+                    document.getElementById('startMinute').value = endMinute;
+                }
+            }
+
+            document.getElementById('endDate').addEventListener('change', adjustEndTime);
+            document.getElementById('endHour').addEventListener('change', adjustEndTime);
+            document.getElementById('endMinute').addEventListener('change', adjustEndTime);
+            
+        });
+
+        function inputReservationDate() {
+            // 대여 날짜와 시간 선택값 가져오기
+            const startDate = document.getElementById('startDate').value;
+            const startHour = document.getElementById('startHour').value.padStart(2, '0');
+            const startMinute = document.getElementById('startMinute').value.padStart(2, '0');
+
+            // 반납 날짜와 시간 선택값 가져오기
+            const endDate = document.getElementById('endDate').value;
+            const endHour = document.getElementById('endHour').value.padStart(2, '0');
+            const endMinute = document.getElementById('endMinute').value.padStart(2, '0');
+
+            // 날짜와 시간 표시
+            document.getElementById('displayStartDate').textContent = `${startDate} ${startHour}:${startMinute}`;
+            document.getElementById('displayEndDate').textContent = `${endDate} ${endHour}:${endMinute}`;
+
+            // 숨겨진 input 요소에 값 설정
+            document.getElementById('startDateInput').value = `${startDate}T${startHour}:${startMinute}`;
+            document.getElementById('endDateInput').value = `${endDate}T${endHour}:${endMinute}`;
+
+            // 예약 정보 표시 섹션 보이기
+            document.getElementById('reservationDetails').style.display = 'block';
+
+            // 오프캔버스 닫기
+            const offcanvasElement = document.getElementById('offcanvasBottom');
+            const offcanvas = bootstrap.Offcanvas.getInstance(offcanvasElement);
+            offcanvas.hide();
+        }
+    </script>
+</body>
+</html>

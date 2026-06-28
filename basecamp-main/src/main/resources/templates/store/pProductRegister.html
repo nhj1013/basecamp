@@ -1,0 +1,1697 @@
+<!DOCTYPE html>
+<html lang="kr">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">    
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+        <script src="https://kit.fontawesome.com/7b271bba58.js" crossorigin="anonymous"></script>
+        <link rel="stylesheet" href="/public/css/font.css">
+        <link rel="stylesheet" href="/public/css/basecamp.css">
+        <link rel="stylesheet" href="/public/css/storeSeller/storeSeller.css">
+
+        <title>Basecamp - Store Center</title>
+
+        <style>
+            /* productRegister */
+            .product-category a{
+                color: black;
+            }
+            .product-image img {
+                aspect-ratio: 1/1;
+                width: 100px;
+                object-fit: cover;
+                object-position: center;
+            }
+            .image-buttons {
+                width: 100px;
+                display: flex;
+                justify-content: space-around;
+            }
+            .image-buttons span {
+                cursor: pointer;
+                font-size: 18px;
+                color: #000;
+            }
+            .imageAddButton span{
+                height: 100px;
+                display: inline-flex;
+                border: 1px dashed #d3d3d3;
+                aspect-ratio: 1/1;
+                transition: background-color 0.3s;
+                font-size: 4em;
+                color: #d3d3d3;
+            }
+            .imageAddButton span:hover {
+                background-color: #f0f0f0;
+            }
+
+            .categoryRow:hover, .subcategoryRow:hover{
+                background-color: #f0f0f0;
+                color: #067DFD;
+            }
+            .optionQuantityInput:focus, .optionPriceInput:focus{
+                outline: 1px solid #067DFD;
+            }
+        </style>
+    </head>
+    <body style="background-color: #F5F5F5;">
+
+        <div th:replace="~{store/FsellerNavi::topNavi}"></div>
+
+        <div class="container-fluid">
+            <div class="row">
+                <!-- left -->
+                <div class="col-2 border-end scrollable scrollBar left" id="leftAccordion" style="padding-top: 60.58px; background-color: #FAFAFA;">
+                    
+                    <div class="row py-4 border-bottom">
+                        <div class="col">
+
+                            <div class="row">
+                                <div class="col seller_profile text-center">
+                                    <img src="/public/img/common/default_profile.png" class="rounded-circle">
+                                </div>
+                            </div>
+                            <div class="row text-center pt-2 fw-semibold">
+                                <div class="col">
+                                    <span th:if="${session.sessionStoreInfo!=null}" th:text="${session.sessionStoreInfo.name}">사카밤바스피스</span>
+                                </div>
+                            </div>
+                            <div class="row pt-1 text-center">
+                                <div class="col f08 text-body-tertiary">
+                                    통합 매니저
+                                </div>
+                            </div>
+                            <!-- <div class="row pt-3 px-3">
+                                <div class="col px-2 d-grid rounded-2 border bg-white">
+                                    <select class="f09 py-2 border-0 bg-transparent" id="">
+                                        <option value="">수취인명</option>
+                                        <option value="">구매자명</option>
+                                        <option value="">구매자아이디</option>
+                                        <option value="">주문번호</option>
+                                        <option value="">상품번호</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="row pt-2 px-3">
+                                <div class="col border rounded-2 bg-white">
+                                    <div class="row">
+                                        <div class="col p-0">
+                                            <input type="text" class="border-0 px-2 py-2 bg-transparent searchInput w-100" placeholder="입력 후 검색하세요">
+                                        </div>
+                                        <div class="col-auto px-2 d-flex align-items-center">
+                                            <span class="material-symbols-outlined f12">
+                                                search
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div> -->
+
+                        </div>
+                    </div>
+
+                    <div class="row category px-3">
+                        <div class="col p-0 d-grid border-bottom">
+                            <a href="/storeCenter/dashboard" type="button" class="py-3 fw-semibold">
+                                Dashboard
+                            </a>
+                        </div>
+                    </div>
+                    <div class="row category toggle-icon px-3" data-bs-toggle="collapse" data-bs-target="#first-collapse">
+                        <div class="col border-bottom p-0">
+                            <div class="row">
+                                <div class="col pe-0 d-grid fs-5">
+                                    <button type="button" class="py-3 accordion-button collapsed fw-semibold">
+                                        상품관리
+                                    </button>
+                                </div>
+                                <div class="col-auto ps-0 d-grid fs-5">
+                                    <button type="button" class="py-3 accordion-button collapsed">
+                                        <i class="bi bi-chevron-up"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row accordion-collapse collapse p-0 show" id="first-collapse" data-bs-parent="#leftAccordion">
+                        <div class="col">
+                            <a class="row accordion-body py-3 ps-4 subcategory" href="/storeCenter/productManage">
+                                상품조회/수정
+                            </a>
+                            <a class="row accordion-body py-3 ps-4 subcategory" href="/storeCenter/productRegister" id="productRegister" style="color: #067DFD;">
+                                상품등록
+                            </a>
+                            <!-- <a class="row accordion-body py-3 ps-4 subcategory" href="/storeCenter/deliveryInfo">
+                                배송정보 관리
+                            </a> -->
+                        </div>
+                    </div>
+
+                    <div class="row category toggle-icon px-3" data-bs-toggle="collapse" data-bs-target="#second-collapse">
+                        <div class="col border-bottom p-0">
+                            <div class="row">
+                                <div class="col pe-0 d-grid fs-5">
+                                    <button type="button" class="py-3 accordion-button collapsed fw-semibold">
+                                        판매관리
+                                    </button>
+                                </div>
+                                <div class="col-auto ps-0 d-grid fs-5">
+                                    <button type="button" class="py-3 accordion-button collapsed">
+                                        <i class="bi bi-chevron-down"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row accordion-collapse collapse p-0" id="second-collapse" data-bs-parent="#leftAccordion">
+                        <div class="col">
+                            <!-- <a class="row accordion-body py-3 ps-4 subcategory" href="/storeCenter/orderIntegration">
+                                주문 통합 검색
+                            </a> -->
+                            <a class="row accordion-body py-3 ps-4 subcategory" href="/storeCenter/sendProcessing">
+                                발송관리
+                            </a>
+                            <!-- <a class="row accordion-body py-3 ps-4 subcategory" href="/storeCenter/cancelManage">
+                                취소관리
+                            </a> -->
+                            <!-- <a class="row accordion-body py-3 ps-4 subcategory" href="/storeCenter/returnManage">
+                                반품관리
+                            </a> -->
+                        </div>
+                    </div>
+
+                    <!-- <div class="row category toggle-icon px-3" data-bs-toggle="collapse" data-bs-target="#third-collapse">
+                        <div class="col border-bottom p-0">
+                            <div class="row">
+                                <div class="col pe-0 d-grid fs-5">
+                                    <button type="button" class="py-3 accordion-button collapsed fw-semibold">
+                                        문의/리뷰 관리
+                                    </button>
+                                </div>
+                                <div class="col-auto ps-0 d-grid fs-5">
+                                    <button type="button" class="py-3 accordion-button collapsed">
+                                        <i class="bi bi-chevron-down"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row accordion-collapse collapse p-0" id="third-collapse" data-bs-parent="#leftAccordion">
+                        <div class="col">
+                            <a class="row accordion-body py-3 ps-4 subcategory" href="/storeCenter/manageQnA">
+                                문의관리
+                            </a>
+                            <a class="row accordion-body py-3 ps-4 subcategory" href="/storeCenter/manageReview">
+                                리뷰관리
+                            </a>
+                        </div>
+                    </div> -->
+
+
+                    <div class="row category px-3">
+                        <div class="col p-0 d-grid border-bottom">
+                            <a  href="/storeCenter/manageReview" type="button" class="py-3 fw-semibold">
+                                리뷰관리
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- <div class="row category px-3">
+                        <div class="col p-0 d-grid border-bottom">
+                            <a href="/storeCenter/balanceAccountsList" type="button" class="py-3 fw-semibold">
+                                정산관리
+                            </a>
+                        </div>
+                    </div> -->
+
+                    <!-- <div class="row category px-3">
+                        <div class="col p-0 d-grid border-bottom">
+                            <a href="/storeCenter/statistics" type="button" class="py-3 fw-semibold">
+                                통계
+                            </a>
+                        </div>
+                    </div> -->
+
+                    <div class="row category px-3">
+                        <div class="col p-0 d-grid border-bottom">
+                            <a href="/storeCenter/storeInfo" type="button" class="py-3 fw-semibold">
+                                스토어관리
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <div class="row category px-3">
+                        <div class="col p-0 d-grid border-bottom">
+                            <a href="/storeCenter/sellerInfo" type="button" class="py-3 fw-semibold">
+                                판매자정보
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="row py-4 px-3">
+                        <div class="col p-0">
+                            <div class="row py-3">
+                                <div class="col">
+                                    <div class="row f08 text-body-secondary">
+                                        <div class="col">
+                                            금융 서비스 바로가기
+                                        </div>
+                                    </div>
+                                    <div class="row pt-2">
+                                        <div class="col d-flex align-items-center">
+                                            <span class="f09">선정산 서비스</span>
+                                            <span class="material-symbols-outlined fw-light f12">
+                                                open_in_new
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row py-3">
+                                <div class="col">
+                                    <div class="row f08 text-body-secondary">
+                                        <div class="col">
+                                            판매 지원 프로그램
+                                        </div>
+                                    </div>
+                                    <div class="row pt-2">
+                                        <div class="col d-flex align-items-center">
+                                            <span class="f09">파트너센터</span>
+                                            <span class="material-symbols-outlined fw-light f12">
+                                                open_in_new
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row py-3">
+                                <div class="col">
+                                    <div class="row f08 text-body-secondary">
+                                        <div class="col">
+                                            판매 지원 프로그램
+                                        </div>
+                                    </div>
+                                    <div class="row pt-2">
+                                        <div class="col d-flex align-items-center">
+                                            <span class="f09">판매 가이드</span>
+                                            <span class="material-symbols-outlined fw-light f12">
+                                                open_in_new
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="row pt-2">
+                                        <div class="col d-flex align-items-center">
+                                            <span class="f09">온라인 교육</span>
+                                            <span class="material-symbols-outlined fw-light f12">
+                                                open_in_new
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="row pt-2">
+                                        <div class="col d-flex align-items-center">
+                                            <span class="f09">해외직구/판매 안내</span>
+                                            <span class="material-symbols-outlined fw-light f12">
+                                                open_in_new
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- <div class="row pb-5 px-3">
+                        <div class="col">
+                            <div class="row">
+                                <div class="col p-0 pb-2 f09 border-bottom border-dark fw-semibold">
+                                    도움이 필요하신가요?
+                                </div>
+                            </div>
+                            <div class="row pt-3">
+                                <div class="col d-grid p-0">
+                                    <button class="btn bg-white border py-2 d-flex align-items-center justify-content-center">
+                                        <span class="material-symbols-outlined f12 fw-light">
+                                            headset_mic
+                                        </span> <span class="f09">고객센터 바로가기</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="row pt-2">
+                                <div class="col d-grid p-0">
+                                    <button class="btn bg-white border py-2 f09">
+                                        카테고리 담당자 찾기
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div> -->
+                </div>
+                
+                <!-- right -->
+                <form id="productRegisterForm" class="col right" style="padding-top: 60.58px;">
+                    <div class="row py-3 px-4">
+                        <div class="col p-0 fs-3 fw-bold">
+                            상품 등록
+                        </div>
+                    </div>
+                    
+                    <div class="row px-4 pb-4">
+                        <div class="col border bg-white rounded-2">
+                            <div class="row py-3 px-3 border-bottom" id="titleOfProductCategory">
+                                <div class="col fw-bold">
+                                    상품 카테고리
+                                </div>
+                            </div>
+
+                            <div class="row py-3 px-4 product-category f09">
+                                <div class="col-3 border overflow-y-auto" style="height: 15em;">
+                                    <!-- 대분류 -->
+                                    <div class="row py-2 categoryRow" th:each="productCategoryDto : ${productCategoryDtoList}" onclick="getProductSubcategoryList(this)">
+                                        <div class="col">
+                                            <span class="productCategoryName" th:text="${productCategoryDto.name}"></span>
+                                            <input type="hidden" class="inputProductCategoryId" th:value="${productCategoryDto.id}">
+                                        </div>
+                                        <div class="col-auto">
+                                            <i class="bi bi-chevron-right f08"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-3 border overflow-y-auto" style="height: 15em;" id="subcategoryBox">
+                                    
+                                </div>
+                            </div>
+
+                            <div class="row px-4 align-items-center d-none" id="selectedCategoryRow">
+                                <div class="col-auto px-0 f09">
+                                    선택한 카테고리 :
+                                </div>
+                                <div class="col-auto pe-0 fw-bold" id="selectedProductCategory"></div>
+                                
+                                <div class="col-auto pe-0 fw-bold">
+                                    <i class="bi bi-chevron-right"></i>
+                                </div>
+                                
+                                <div class="col fw-bold" id="selectedSubcategory"></div>
+                                <input type="hidden" name="subcategory_id" id="subcategoryId">
+                            </div>
+
+                            <div class="row px-4 pt-2 pb-3">
+                                <div class="col p-0 f08 text-body-tertiary">
+                                    상품과 맞지 않는 카테고리에 등록할 경우 강제 이동되거나 판매중지, 판매금지 될 수 있습니다.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row px-4 pb-4">
+                        <div class="col border bg-white rounded-2">
+                            <div class="row py-3 px-3 border-bottom">
+                                <div class="col fw-bold">
+                                    상품명
+                                </div>
+                            </div>
+                            <div class="row pt-3 pb-2 px-3 align-items-center">
+                                <div class="col d-grid">
+                                    <div class="row">
+                                        <div class="col input-group">
+                                            <input oninput="checkProductNameLength()" id="inputName" name="name" type="text" class="form-control bg-body-tertiary" placeholder="100자 이내로 작성">
+                                            <span class="input-group-text bg-body-tertiary" id="nameCount">0/100</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row pt-2 pb-3 px-3">
+                                <div class="col f08 text-body-tertiary">
+                                    *가이드에 맞지 않는 상품명 입력 시 별도 고지 없이 제재될 수 있습니다.<br>
+                                    · 기존 상품을 다른 상품으로 변경하는 상품 ID 재사용 정책 위반(기존 상품명의 띄어쓰기, 설명 등 단순 변경은 허용)<br>
+                                    · 상품과 직접 관련이 없는 다른 상품명, 스팸성, 유명 상품을 도용한 ~스타일, ~st 키워드 사용
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row px-4 pb-4">
+                        <div class="col border bg-white rounded-2">
+                            <div class="row py-3 px-3 border-bottom">
+                                <div class="col fw-bold">
+                                    판매가
+                                </div>
+                            </div>
+
+                            <div class="row pt-4 align-items-center">
+                                <div class="col">
+                                    <div class="row pb-4 px-3 align-items-center">
+                                        <div class="col-2">
+                                            판매가
+                                        </div>
+                                        <div class="col-3 position-ralative">
+                                            <div class="row">
+                                                <div class="col input-group">
+                                                    <input name="price" onkeyup="checkPrice()" onblur="checkPrice()" oninput="validateInput(this)" id="inputPrice" type="text" min="0" class="form-control bg-body-tertiary">
+                                                    <span class="input-group-text bg-body-tertiary">원</span>
+                                                </div>
+                                            </div>
+                                            <div class="row">
+                                                <div class="col">
+                                                    <div id="priceConfirm" class="position-absolute f08 text-danger"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row pb-4 px-3 align-items-center">
+                                        <div class="col-2">
+                                            할인
+                                        </div>
+                                        <div class="col-2 px-4" id="discountSettingButtons">
+                                            <div class="row border bg-body-tertiary" style="padding: 1px;">
+                                                <div class="col p-0 d-grid text-center">
+                                                    <input type="button" class="py-2 border-0 bg-body-tertiary text-body-tertiary" value="설정함" onclick="selectDiscountSetting(this)">
+                                                </div>
+                                                <div class="col p-0 d-grid text-center">
+                                                    <input type="button" class="py-2 border rounded-2 bg-white" value="설정안함" onclick="selectDiscountSetting(this)">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="row py-3 px-3 border-top rounded-2 rounded-top-0 d-none bg-body-tertiary" id="discountSettingRow">
+                                        <div class="col">
+                                            <div class="row pb-3 align-items-center">
+                                                <div class="col-2">
+                                                    할인 설정
+                                                </div>
+                                                <div class="col-3 d-grid">
+                                                    <div class="row">
+                                                        <div class="col input-group">
+                                                            <input type="text" name="percentage" value="0" min="0" class="form-control" id="inputDiscountRate" onkeyup="checkPrice()" oninput="validateDiscountRate(this)">
+                                                            <span class="input-group-text bg-white">%</span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="row pb-3 align-items-center">
+                                                <div class="col-2"></div>
+                                                <div class="col-auto pe-0">
+                                                    <input type="checkbox" class="form-check-input" checked>
+                                                </div>
+                                                <div class="col f08">
+                                                    특정 기간만 할인
+                                                </div>
+                                            </div>
+                                            <div class="row pb-3 align-items-center">
+                                                <div class="col-2"></div>
+                                                <div class="col-2">
+                                                    <input type="date" class="form-control" id="SaleStartDate">
+                                                </div>
+                                                <div class="col-auto">
+                                                    ~
+                                                </div>
+                                                <div class="col-2">
+                                                    <input type="date" class="form-control" id="SaleEndDate">
+                                                </div>
+                                            </div>
+                                            <div class="row px-3">
+                                                <div class="col-2"></div>
+                                                <div class="col py-3 ps-0 border-top">
+                                                    <div class="row align-items-center">
+                                                        <div class="col-auto">
+                                                            <span class="f08">최종 판매가</span>
+                                                        </div>
+                                                        <div class="col-auto pe-0 fw-bold text-primary fs-5" id="finalSalePrice">0</div>
+                                                        <div class="col-auto px-0 fw-bold">
+                                                            <span>&nbsp;원</span>
+                                                        </div>
+                                                        <div class="col f08">
+                                                            <span id="discountAmount"></span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    
+                    <div class="row px-4 pb-4">
+                        <div class="col border bg-white rounded-2">
+                            <div class="row py-3 px-3 border-bottom">
+                                <div class="col fw-bold">
+                                    재고수량
+                                </div>
+                            </div>
+                            <div class="row py-3 px-3">
+                                <div class="col">
+                                    <div class="row pb-3 align-items-center">
+                                        <div class="col-3 d-grid">
+                                            <input id="inputQuantity" name="quantity" type="text" value="0" class="form-control" oninput="validateInput(input)">
+                                        </div>
+                                        <div class="col">
+                                            개
+                                        </div>                                                
+                                    </div>
+                                    <div class="row f09 ">
+                                        <div class="col">
+                                            <i class="fa-solid fa-circle-info"></i> 옵션 재고수량을 설정하면, 옵션의 재고수량으로 자동 적용됩니다.
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row px-4 pb-4">
+                        <div class="col border bg-white rounded-2">
+                            <div class="row py-3 px-3 border-bottom">
+                                <div class="col fw-bold">
+                                    옵션
+                                </div>
+                            </div>
+                            <div class="row pt-3 align-items-center">
+                                <div class="col">
+                                    <div class="row pb-3 px-3 align-items-center">
+                                        <div class="col-2 px-4" id="optionSettingButtons">
+                                            <div class="row border bg-body-tertiary" style="padding: 1px;">
+                                                <div class="col p-0 d-grid text-center">
+                                                    <input type="button" class="py-2 border-0 bg-body-tertiary text-body-tertiary" value="설정함" onclick="selectOptionSetting(this)">
+                                                </div>
+                                                <div class="col p-0 d-grid text-center">
+                                                    <input type="button" class="py-2 border rounded-2 bg-white" value="설정안함" onclick="selectOptionSetting(this)">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="row py-3 px-3 border-top rounded-2 rounded-top-0 d-none bg-body-tertiary" id="optionSettingRow">
+                                        <div class="col">
+                                            <div class="row px-3 pb-3 align-items-center">
+                                                <div class="col-2 px-0 f09 text-secondary">
+                                                    옵션 입력
+                                                </div>
+                                                <div class="col-2 pe-0 f09">
+                                                    옵션명
+                                                </div>
+                                                <div class="col f09">
+                                                    옵션값
+                                                </div>
+                                            </div>
+                                            <div class="row">
+                                                <div class="col" id="optionBox">
+                                                    <div class="row px-3 pb-3 align-items-center optionInputRow">
+                                                        <div class="col-2"></div>
+                                                        <div class="col-2 pe-0">
+                                                            <input type="text" class="form-control inputOptionName" placeholder="예시:컬러" oninput="activeOptionAddButton()">
+                                                        </div>
+                                                        <div class="col-5">
+                                                            <input type="text" class="form-control inputOptionValue" placeholder="예시:빨강,노랑(,로 구분)"oninput="activeOptionAddButton()">
+                                                        </div>
+                                                        <div class="col-auto ps-0 addOptionRowButton">
+                                                            <input type="button" class="btn btn-secondary pb-2" value="+" onclick="addOptionRow()">
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="row px-3 pb-3">
+                                                <div class="col-2"></div>
+                                                <div class="col">
+                                                    <a type="button" id="optionAddButton" class="btn bg-white border py-2 f09 disabled" onclick="addToOptionList()">
+                                                        옵션 목록으로 적용 <i class="fa-solid fa-arrow-down"></i>
+                                                    </a>
+                                                </div>
+                                            </div>
+
+                                            <div class="row mx-1 py-3 border-top align-items-center">
+                                                <div class="col-auto f09 px-0 text-secondary">
+                                                    옵션 목록
+                                                </div>
+                                                <div class="col f09" id="optionListCount">
+                                                    (총 0개)
+                                                </div>
+                                                <div class="col-auto px-0">
+                                                    <input type="button" class="btn bg-white border rounded-0 f09" value="선택삭제">
+                                                </div>
+                                            </div>
+
+                                            <div class="row px-3 f09">
+                                                <div class="col border bg-white" style="height: 20em; overflow-y: auto;">
+                                                    <div class="row d-flex align-items-stretch border-bottom text-center align-items-center bg-body-tertiary" style="position: sticky; top: 0; z-index: 1;">
+                                                        <div class="col-auto align-items-center justify-content-center d-flex">
+                                                            <input id="allOptionsSelectCheckBox" type="checkbox" class="form-check-input">
+                                                        </div>
+                                                        <div class="col border-start">
+                                                            <div class="row">
+                                                                <div class="col py-2 border-bottom border-end">
+                                                                    옵션명
+                                                                </div>
+                                                            </div>
+                                                            <div class="row" id="optionNameRow">
+                                                                <div class="col py-2 border-end optionNameCol"></div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col align-items-center justify-content-center d-flex border-end">
+                                                            옵션가
+                                                        </div>
+                                                        <div class="col align-items-center justify-content-center d-flex border-end">
+                                                            재고수량
+                                                        </div>
+                                                        <!-- <div class="col align-items-center justify-content-center d-flex border-end">
+                                                            판매상태
+                                                        </div> -->
+                                                        <div class="col-1 align-items-center justify-content-center d-flex">
+                                                            삭제
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="row">
+                                                        <div class="col" id="optionListBox">
+                                                            <!-- 옵션 하나의 정보 -->
+                                                            <!-- <div class="row d-flex align-items-stretch border-bottom text-center align-items-center bg-white">
+                                                                <div class="col-auto align-items-center justify-content-center d-flex">
+                                                                    <input type="checkbox" class="form-check-input">
+                                                                </div>
+                                                                <div class="col border-start">
+                                                                    <div class="row optionValueRow">
+                                                                        <div class="col py-2 align-items-center justify-content-center d-flex border-end">
+                                                                            무언가
+                                                                        </div>
+                                                                        <div class="col py-2 align-items-center justify-content-center d-flex border-end">
+                                                                            또 적음
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+
+                                                                <input type="number" class="optionPriceInput border-0 col rounded-0 d-grid align-items-center justify-content-center d-flex border-end">
+                                                                <input type="number" class="optionQuantityInput border-0 col rounded-0 d-grid align-items-center justify-content-center d-flex border-end">
+
+                                                                <div class="col align-items-center justify-content-center d-flex border-end">
+                                                                    판매상태
+                                                                </div>
+                                                                <div class="col-1 align-items-center justify-content-center d-flex">
+                                                                    <input type="button" class="btn bg-white border rounded-0 text-danger f08" value="X">
+                                                                </div>
+                                                            </div> -->
+                                                            
+                                                            <div class="row py-5">
+                                                                <div class="col">
+                                                                    <div class="row">
+                                                                        <div class="col align-items-center text-center">
+                                                                            <span class="material-symbols-outlined f40 text-body-tertiary">
+                                                                                error
+                                                                            </span>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="row">
+                                                                        <div class="col align-items-center text-center">
+                                                                            데이터가 존재하지 않습니다
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+
+                                                            <!-- <div class="row py-3"></div> -->
+                                                        </div>
+                                                    </div>
+
+                                                </div>
+                                            </div>
+
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row px-4 pb-4">
+                        <div class="col border bg-white rounded-2">
+                            <div class="row py-3 px-3 border-bottom" id="titleOfImage">
+                                <div class="col fw-bold">
+                                    이미지 등록
+                                </div>
+                            </div>
+                            <div class="row py-3 px-3 align-items-center border-bottom">
+                                <div class="col">
+                                    <div class="row">
+                                        <div class="col-2">
+                                            대표 이미지
+                                        </div>
+                                        <div class="col-auto imageAddButton" id="mainImageInputCol">
+                                            <input id="mainImageInput" type="file" name="uploadMainImage" accept="image/*" class="d-none">
+                                            <span onclick="document.getElementById('mainImageInput').click()" class="justify-content-center d-flex">
+                                                <i class="bi bi-plus"></i>
+                                            </span>
+                                        </div>
+                                        <div class="col product-image position-relative d-none" id="previewCol">
+                                            <img id="mainImagePreview">
+                                            <div class="image-buttons bg-dark bg-opacity-50 py-1 d-flex justify-content-around position-absolute bottom-0">
+                                                <span class="zoom-icon">
+                                                    <i class="bi bi-search text-white"></i>
+                                                </span>
+                                                <span class="edit-icon" onclick="editImage()">
+                                                    <i class="bi bi-pencil text-white"></i>
+                                                </span>
+                                                <span class="delete-icon" onclick="deleteImage()">
+                                                    <i class="bi bi-x text-white"></i>
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row f08 pt-2 text-body-tertiary">
+                                        <div class="col-2"></div>
+                                        <div class="col">
+                                            권장 크기: 1000 X 1000(윈도 대상 750 X 1000), 300 X 300 이상
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row py-3 px-3 align-items-center">
+                                <div class="col">
+                                    <div class="row">
+                                        <div class="col-2">
+                                            상세 이미지
+                                        </div>
+                                        <div class="col-auto imageAddButton">
+                                            <input id="detailImages" type="file" name="uploadDetailImages" accept="image/*" multiple class="d-none" onchange="previewDetailImages(event)">
+                                            <span onclick="document.getElementById('detailImages').click()" class="justify-content-center d-flex">
+                                                <i class="bi bi-plus"></i>
+                                            </span>
+                                        </div>
+                                        <div class="col-auto px-0 d-none" id="detailCol">
+                                            <div class="row detaiImagePreviewContainer">
+                                                
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row f08 pt-2 text-body-tertiary">
+                                        <div class="col-2"></div>
+                                        <div class="col">
+                                            <div class="row">
+                                                <div class="col">
+                                                    권장 크기: 1000 X 1000(윈도 대상 750 X 1000),
+                                                </div>
+                                            </div>
+                                            <div class="row">
+                                                <div class="col">
+                                                    jpg,jpeg,gif,png,bmp 형식의 정지 이미지만 등록됩니다.(움직이는 이미지의 경우 첫 번째 컷이 등록)
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    
+
+                    <div class="row px-4 pb-4">
+                        <div class="col border bg-white rounded-2">
+                            <div class="row py-3 px-3 border-bottom">
+                                <div class="col fw-bold">
+                                    상세 설명
+                                </div>
+                            </div>
+                            <div class="row py-3 px-3 align-items-center">
+                                <div class="col d-grid">
+                                    <!-- <input type="text" class="form-control"> -->
+                                    <textarea name="description" class="form-control" style="height: 100px;"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+<!-- 
+                    <div class="row px-4 pb-4">
+                        <div class="col border bg-white rounded-2">
+                            <div class="row py-3 px-3 border-bottom">
+                                <div class="col fw-bold">
+                                    배송
+                                </div>
+                            </div>
+                            <div class="row py-3 px-3 align-items-center">
+                                <div class="col-2">
+                                    배송비 선택
+                                </div>
+                                <div class="col-3 fw-bold">
+                                    <select class="form-select" id="deliveryFeeType">
+                                        <option value="">
+                                            무료
+                                        </option>
+                                        <option value="" selected>
+                                            조건부 무료
+                                        </option>
+                                        <option value="">
+                                            유료
+                                        </option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="row f09 py-3 px-3 border-top border-bottom bg-body-tertiary">
+                                <div class="col">
+                                    <div class="row pb-3 align-items-center">
+                                        <div class="col-2">
+                                            기본 배송비
+                                        </div>
+                                        <div class="col-3 d-grid">
+                                            <div class="row">
+                                                <div class="col input-group">
+                                                    <input type="number" value="0" min="0" class="form-control">
+                                                    <span class="input-group-text bg-white">원</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="row align-items-center">
+                                        <div class="col-2">
+                                            배송비 조건
+                                        </div>
+                                        <div class="col d-grid">
+                                            <div class="row align-items-center">
+                                                <div class="col-3">
+                                                    <input type="number" value="0" min="0" class="form-control">
+                                                </div>
+                                                <div class="col ps-0">
+                                                    원 이상 무료
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+
+                            <div class="row py-3 px-3 align-items-center">
+                                <div class="col-2">
+                                    출고지
+                                </div>
+                                <div class="col-auto text-primary">
+                                    (55162)서울특별시 어쩌구 무슨동 123-456
+                                </div>
+                                <div class="col-auto">
+                                    <input type="button" class="form-control" value="주소수정">
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <div class="row px-4 pb-4">
+                        <div class="col border bg-white rounded-2">
+                            <div class="row py-3 px-3 border-bottom">
+                                <div class="col fw-bold">
+                                    반품/교환
+                                </div>
+                            </div>
+                            <div class="row py-3 px-3 align-items-center">
+                                <div class="col-2">
+                                    반품 배송비(왕복)
+                                </div>
+                                <div class="col-3 d-grid">
+                                    <div class="row">
+                                        <div class="col input-group">
+                                            <input type="number" value="0" min="0" class="form-control">
+                                            <span class="input-group-text bg-white">원</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row py-3 px-3 align-items-center">
+                                <div class="col-2">
+                                    교환 배송비(편도)
+                                </div>
+                                <div class="col-3 d-grid">
+                                    <div class="row">
+                                        <div class="col input-group">
+                                            <input type="number" value="0" min="0" class="form-control">
+                                            <span class="input-group-text bg-white">원</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row py-3 px-3 align-items-center">
+                                <div class="col-2">
+                                    반품/교환지
+                                </div>
+                                <div class="col-auto text-primary">
+                                    (55162)서울특별시 어쩌구 무슨동 123-456
+                                </div>
+                                <div class="col-auto">
+                                    <input type="button" class="form-control" value="주소수정">
+                                </div>
+                            </div>
+
+                        </div>
+                    </div> -->
+
+                    <!-- footer -->
+                    <div class="row pt-4 pb-5 border-top fw-light">
+                        <div class="col">
+                            <div class="row justify-content-center f08">
+                                <div class="col-auto border-end">
+                                    이용약관
+                                </div>
+                                <div class="col-auto border-end">
+                                    전자금융거래 이용약관
+                                </div>
+                                <div class="col-auto fw-semibold border-end">
+                                    개인정보 처리방침
+                                </div>
+                                <div class="col-auto border-end">
+                                    청소년 보호정책
+                                </div>
+                                <div class="col-auto border-end">
+                                    책임의 한계와 법적고지
+                                </div>
+                                <div class="col-auto border-end">
+                                    안전거래 가이드
+                                </div>
+                                <div class="col-auto">
+                                    고객센터
+                                </div>
+                            </div>
+                            <div class="row text-body-tertiary pt-3 f08">
+                                <div class="col text-center">
+                                    BASECAMP(주)는 통신판매중개자이며, 통신판매의 당사자가 아닙니다. 상품, 상품정보, 거래에 관한 의무와 책임은 판매자에게 있습니다.<br>
+                                    또한 판매자와 구매자간의 직거래에 대하여 당사는 관여하지 않기 때문에 거래에 대해서는 책임을 지지 않습니다.
+                                </div>
+                            </div>
+                            <div class="row justify-content-center pt-3 f08">
+                                <div class="col-auto border-end">
+                                    사업자등록번호 : 202-40-81412
+                                </div>
+                                <div class="col-auto border-end">
+                                    통신판매업신고번호 : 제2006-강남-10630호
+                                </div>
+                                <div class="col-auto border-end">
+                                    대표이사 : 김첨지
+                                </div>
+                                <div class="col-auto">
+                                    <span class="bg-white border px-2">사업자정보확인</span>
+                                </div>
+                            </div>
+                            <div class="row justify-content-center pt-2 f08">
+                                <div class="col-auto">
+                                    주소 : 서울특별시 강남구 테헤란로 7길 7, BASECAMP 1784, 13561
+                                </div>
+                            </div>
+                            <div class="row text-center pt-3">
+                                <div class="col text-secondary">
+                                    <span class="fw-bold f08">BaseCamp</span> <span class="f07">copyright ⓒ BaseCamp Corp. All rights reserved.</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row py-3 sticky-bottom bg-white border-top">
+                        <div class="col"></div>
+                        <!-- <div class="col-2 d-grid pe-0">
+                            <input type="button" class="btn btn-secondary rounded-1" data-bs-toggle="modal" data-bs-target="#exampleModal" value="미리보기(하지말까)">
+                        </div> -->
+                        <div class="col-2 d-grid">
+                            <input type="button" class="btn s-light-btn border rounded-1" onclick="registerProduct()" value="등록하기">
+                        </div>
+                    </div>
+
+
+
+                </form>
+            </div>
+        </div>
+
+        <div id="template" class="d-none">
+
+            <!-- 소분류 목록 -->
+            <div class="row py-2 subcategoryRow" onclick="setSelectedCategory(this)">
+                <div class="col subcategoryName">
+                </div>
+                <input type="hidden" class="inputSubcategoryId">
+            </div>
+
+            <!-- 옵션입력란 -->
+            <div class="row px-3 pb-3 align-items-center optionInputRow">
+                <div class="col-2"></div>
+                <div class="col-2 pe-0">
+                    <input type="text" class="form-control inputOptionName" placeholder="예시:컬러">
+                </div>
+                <div class="col-5">
+                    <input type="text" class="form-control inputOptionValue" placeholder="예시:빨강,노랑(,로 구분)">
+                </div>
+                <div class="col-auto ps-0 addOptionRowButton d-none">
+                    <input type="button" class="btn btn btn-secondary pb-2" value="+" onclick="addOptionRow()">
+                </div>
+                <div class="col ps-0 deleteOptionRowbutton">
+                    <input type="button" class="btn bg-white border text-danger pb-2" value="x" onclick="deleteOptionRow()">
+                </div>
+            </div>
+
+            <!-- 옵션명 -->
+            <div class="col py-2 border-end optionNameCol"></div>
+
+            <!-- 옵션 하나의 정보 -->
+            <div class="row optionValueTemplate d-flex align-items-stretch border-bottom text-center align-items-center bg-white">
+                <div class="col-auto align-items-center justify-content-center d-flex">
+                    <input type="checkbox" class="form-check-input optionsSelectCheckBox">
+                </div>
+                <div class="col border-start">
+                    <div class="row optionValueRow">
+                    </div>
+                </div>
+
+                <input type="number" value="0" onblur="validateOptionPriceInput(this)" class="optionPriceInput border-0 col rounded-0 d-grid align-items-center justify-content-center d-flex border-end">
+                <input type="number" value="0" onblur="isInputTypeNumberEmpty(this)" class="optionQuantityInput border-0 col rounded-0 d-grid align-items-center justify-content-center d-flex border-end" onkeyup="inputOptionQuantity()">
+
+                <!-- <div class="col align-items-center justify-content-center d-flex border-end">
+                    판매상태
+                </div> -->
+                <div class="col-1 align-items-center justify-content-center d-flex">
+                    <input type="button" class="btn bg-white border rounded-0 text-danger f08" value="X">
+                </div>
+            </div>
+
+            <!-- 옵션 값 -->
+            <div class="col optionValueCol py-2 align-items-center justify-content-center d-flex border-end">
+                무언가
+            </div>
+
+            <!-- 상세이미지 미리보기 -->
+            <div class="col pe-0 product-image position-relative detailImagePreviewCol">
+                <img class="detailImagePreview">
+                <div class="image-buttons bg-dark bg-opacity-50 py-1 d-flex justify-content-around position-absolute bottom-0">
+                    <span class="zoom-icon">
+                        <i class="bi bi-search text-white"></i>
+                    </span>
+                    <span class="edit-icon">
+                        <i class="bi bi-pencil text-white"></i>
+                    </span>
+                    <span class="delete-icon">
+                        <i class="bi bi-x text-white"></i>
+                    </span>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- modal -->
+        <div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+            <div class="modal-dialog">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h1 class="modal-title fs-5" id="exampleModalLabel">Modal title</h1>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                  ...
+                </div>
+                <!-- <div class="modal-footer">
+                  <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                  <button type="button" class="btn btn-primary">Save changes</button>
+                </div> -->
+              </div>
+            </div>
+          </div>
+    
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                document.getElementById('mainImageInput').addEventListener('change', function(event) {
+                    const file = event.target.files[0];
+                    if (file) {
+                        const reader = new FileReader();
+                        reader.onload = function(e) {
+                            const img = document.getElementById('mainImagePreview');
+                            img.src = e.target.result;
+                            img.style.display = 'block';
+
+                            const previewCol = document.getElementById('previewCol');
+                            previewCol.classList.remove('d-none')
+
+                            const mainImageInputCol = document.getElementById('mainImageInputCol');
+                            mainImageInputCol.classList.add('d-none')
+                        }
+                        reader.readAsDataURL(file);
+                    }
+                });
+            });
+
+            function editImage() {
+                document.getElementById('mainImageInput').click();
+            }
+
+            function deleteImage() {
+                const previewCol = document.getElementById('previewCol');
+                const mainImageInput = document.getElementById('mainImageInput');
+                const mainImagePreview = document.getElementById('mainImagePreview');
+
+                mainImageInput.value = "";
+                mainImagePreview.src = "";
+                previewCol.classList.add('d-none');
+
+                const mainImageInputCol = document.getElementById('mainImageInputCol');
+                mainImageInputCol.classList.remove('d-none')                
+            }
+
+            function previewDetailImages(event) {
+                const files = event.target.files;
+                const container = document.querySelector('.detaiImagePreviewContainer');
+
+                container.innerHTML = '';
+
+                for (let i = 0; i < files.length; i++) {
+                    const file = files[i];
+                    const reader = new FileReader();
+
+                    reader.onload = function(e) {
+                        const detailImagePreviewCol = document.querySelector("#template .detailImagePreviewCol").cloneNode(true);
+
+                        const detailImagePreview = detailImagePreviewCol.querySelector('.detailImagePreview');
+                        detailImagePreview.src = e.target.result;
+
+                        const deleteIcon = detailImagePreviewCol.querySelector('.delete-icon');
+                        deleteIcon.onclick = function() {
+                            container.removeChild(detailImagePreviewCol);
+                        };
+
+                        container.appendChild(detailImagePreviewCol);
+                    }
+
+                    reader.readAsDataURL(file);
+                }
+
+                document.getElementById("detailCol").classList.remove("d-none")
+            }
+
+
+            function validateOptionPriceInput(input){
+                if(input.value==''){
+                    input.value=0;
+                }
+                if(input.value%10!=0){
+                    alert("10원 단위로 입력해 주세요.")
+                    input.value=0;
+                }
+            }
+
+            function isInputTypeNumberEmpty(input){
+                if(input.value==''){
+                    input.value=0;
+                }
+            }
+
+            function registerProduct(){
+
+                const selectedSubcategory = document.getElementById("selectedSubcategory");
+                if(selectedSubcategory.innerText == ''){
+                    alert("카테고리를 선택해주세요");
+                    const titleOfProductCategory = document.getElementById("titleOfProductCategory");
+                    titleOfProductCategory.scrollIntoView({ behavior: 'smooth' });
+                    return;
+                }
+
+                const inputName = document.getElementById("inputName");
+                if(inputName.value == ""){
+                    alert("상품명을 입력해주세요");
+                    inputName.focus();
+                    return;
+                }
+
+                const inputPrice = document.getElementById("inputPrice");
+                const priceConfirm = document.getElementById("priceConfirm");
+                if(inputPrice.value == "" || priceConfirm.innerText != ""){
+                    inputPrice.focus();
+                    return;
+                }
+
+                const inputQuantity = document.getElementById("inputQuantity");
+                if(inputQuantity.value==""){
+                    inputQuantity.focus();
+                    return;
+                }
+
+                const mainImageInput = document.getElementById("mainImageInput");
+                if(mainImageInput.value==""){
+                    alert("상품 메인 이미지를 등록해주세요");
+                    const titleOfImage = document.getElementById("titleOfImage");
+                    titleOfImage.scrollIntoView({ behavior: 'smooth' });
+                    return;
+                }
+
+                const productRegisterForm = new FormData(document.getElementById("productRegisterForm"));
+
+                const url = "/api/store/registerProduct";
+                fetch(url, {
+                    method: "post",
+                    body: productRegisterForm
+                })
+                .then(response => response.json())
+                .then(async response => {
+                    const product_id = response.data.product_id;
+                    const optionValueTemplates = document.querySelectorAll("#optionListBox .optionValueTemplate");
+
+                    if(optionValueTemplates.length==0){
+                        alert("상품 등록이 완료되었습니다.")
+                        location.href = "/storeCenter/productManage";
+                        return;
+                    }
+
+                    const optionInputRows = document.querySelectorAll("#optionBox .optionInputRow");
+
+                    for(e of optionInputRows){
+                        const productOptionName = e.querySelector(".inputOptionName").value;
+                        
+                        const inputOptionValues = e.querySelector(".inputOptionValue").value;
+                        const productOptionValues = inputOptionValues.split(',')
+
+                        const url = `/api/store/registerProductOption?product_id=${product_id}&name=${productOptionName}&optionValues=${productOptionValues}`
+                        await fetch(url, {
+                            method: "post"
+                        })
+                    }
+
+                    for(e of optionValueTemplates){
+                        const optionValueCols = e.querySelectorAll(".optionValueCol");
+                        
+                        let optionDataList = [];
+                        for(optionValueCol of optionValueCols){
+                            const optionData = {};
+                            optionData.optionName = optionValueCol.dataset.optionname;
+                            optionData.optionValue = optionValueCol.innerText;
+
+                            optionDataList.push(optionData);
+                        }
+
+                        console.log("여기봐라:", optionDataList); 
+
+                        // for(optionValueCol of optionValueCols){
+                        //     const valueName = optionValueCol.innerText;
+                        //     valueNames.push(valueName);
+                        // }
+
+                        const additional_price = e.querySelector(".optionPriceInput").value;
+                        const quantity = e.querySelector(".optionQuantityInput").value;
+
+                        const url = "/api/store/registerAdditionalInfo";
+                        const data = {
+                            optionDataList: optionDataList,
+                            additional_price: additional_price,
+                            quantity: quantity,
+                            product_id: product_id
+                        }
+
+                        await fetch(url, {
+                            method: "post",
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+                            body: JSON.stringify(data)
+                        })
+                    }
+
+                    alert("상품 등록이 완료되었습니다.")
+                    location.href = "/storeCenter/productManage";
+                })
+            }
+
+            
+            // function activeOptionAddbutton(){
+            //     const optionAddButton = document.getElementById("optionAddButton");
+
+            //     const inputOptionNames = document.querySelectorAll("#optionBox .inputOptionName");
+            //     const inputOptionValues = document.querySelectorAll("#optionBox .inputOptionValue");
+            // }
+
+            function optionListCount(){
+                const optionListCount = document.getElementById("optionListCount");
+                const optionValueTemplates = document.querySelectorAll("#optionListBox .optionValueTemplate");
+                optionListCount.innerText = "(총 "+ optionValueTemplates.length + "개)"
+            }
+
+            function selectAllOptions(){
+                const allOptionsSelectCheckBox = document.getElementById("allOptionsSelectCheckBox");
+                const optionsSelectCheckBoxList = document.querySelectorAll("#optionListBox .optionsSelectCheckBox");
+                if(allOptionsSelectCheckBox.checked){
+                    for(e of optionsSelectCheckBoxList){
+                        e.checked = true;
+                    }
+                }else{
+                    for(e of optionsSelectCheckBoxList){
+                        e.checked = false;
+                    }
+                }
+            }
+
+            function activeOptionAddButton(){
+                const inputOptionNames = document.querySelectorAll("#optionBox .inputOptionName");
+                const inputOptionValues = document.querySelectorAll("#optionBox .inputOptionValue");
+
+                const optionAddButton = document.getElementById("optionAddButton");
+
+                for(inputOptionName of inputOptionNames){
+                    if(inputOptionName.value==''){
+                        optionAddButton.classList.add("disabled");
+                        return;
+                    }
+                }
+
+                for(inputOptionValue of inputOptionValues){
+                    if(inputOptionValue.value==''){
+                        optionAddButton.classList.add("disabled");
+                        return;
+                    }
+                }
+
+                optionAddButton.classList.remove("disabled");
+            }
+
+            function addToOptionList() {
+                const optionNameRow = document.getElementById("optionNameRow");
+                optionNameRow.innerHTML = "";
+
+                const optionNameCol = document.querySelector("#template .optionNameCol");
+                const inputOptionNames = document.querySelectorAll("#optionBox .inputOptionName");
+
+                // 옵션 이름들을 저장할 배열
+                const optionNames = [];
+
+                // 옵션 이름들을 optionNameRow에 추가하고 배열에 저장
+                for (e of inputOptionNames) {
+                    const newOptionNameCol = optionNameCol.cloneNode(true);
+                    newOptionNameCol.innerText = e.value;
+                    optionNameRow.appendChild(newOptionNameCol);
+                    optionNames.push(e.value); // 옵션 이름을 배열에 추가
+                }
+
+                const inputOptionValues = document.querySelectorAll("#optionBox .inputOptionValue");
+                const values = [];
+
+                inputOptionValues.forEach(input => {
+                    const splitValues = input.value.split(',').map(value => value.trim());
+                    values.push(splitValues);
+                });
+
+                const combinations = [];
+                function createCombinations(prefix, index) {
+                    if (index === values.length) {
+                        combinations.push(prefix);
+                        return;
+                    }
+                    values[index].forEach(value => {
+                        createCombinations(prefix.concat(value), index + 1);
+                    });
+                }
+
+                createCombinations([], 0);
+
+                const optionListBox = document.getElementById("optionListBox");
+                optionListBox.innerHTML = "";
+
+                const optionValueTemplate = document.querySelector("#template .optionValueTemplate");
+
+                combinations.forEach(comb => {
+                    const newOptionValueTemplate = optionValueTemplate.cloneNode(true);
+                    const optionValueRow = newOptionValueTemplate.querySelector(".optionValueRow")
+
+                    comb.forEach((value, index) => {
+                        const newOptionValueCol = document.querySelector("#template .optionValueCol").cloneNode(true);
+                        newOptionValueCol.innerText = value;
+                        
+                        // data-optionname 속성 추가
+                        newOptionValueCol.setAttribute("data-optionname", optionNames[index]);
+
+                        optionValueRow.appendChild(newOptionValueCol);
+                    })
+                    optionListBox.appendChild(newOptionValueTemplate);
+                })
+
+                optionListCount();
+            }
+
+
+            function getProductSubcategoryList(categoryRow){
+                const selectedCategoryRow = document.getElementById("selectedCategoryRow");
+                selectedCategoryRow.classList.add("d-none");
+
+                const selectedSubcategory = document.getElementById("selectedSubcategory");
+                selectedSubcategory.innerText = "";
+
+                const subcategoryId = document.getElementById("subcategoryId");
+                subcategoryId.value = "";
+
+                const categoryRows =  document.querySelectorAll(".categoryRow");
+                categoryRows.forEach(a => a.classList.remove('bg-body-secondary'));
+
+                categoryRow.classList.add("bg-body-secondary")
+
+                const selectedProductCategory = document.getElementById("selectedProductCategory");
+                selectedProductCategory.innerText = categoryRow.querySelector(".productCategoryName").innerText;
+
+                const categoryId = categoryRow.querySelector(".inputProductCategoryId").value;
+                const url = `/api/store/getProductSubcategoryDto?category_id=${categoryId}`;
+                fetch(url)
+                .then(response => response.json())
+                .then((response) => {
+
+                    const subcategoryBox = document.getElementById("subcategoryBox");
+                    subcategoryBox.innerHTML = "";
+
+                    const subcategoryRow = document.querySelector("#template .subcategoryRow");
+
+                    for(e of response.data.subcategoryDtoList){
+                        const newSubcategoryRow = subcategoryRow.cloneNode(true);
+                        const subcategoryName = newSubcategoryRow.querySelector(".subcategoryName");
+                        subcategoryName.innerText = e.name;
+
+                        const inputSubcategoryId = newSubcategoryRow.querySelector(".inputSubcategoryId");
+                        inputSubcategoryId.value = e.id;
+
+                        subcategoryBox.appendChild(newSubcategoryRow);
+                    }
+
+                })
+            }
+
+            function setSelectedCategory(subcategoryRow){
+                const subcategoryRows =  document.querySelectorAll(".subcategoryRow");
+                subcategoryRows.forEach(row => row.classList.remove('bg-body-secondary'));
+
+                subcategoryRow.classList.add('bg-body-secondary');
+
+                const selectedCategoryRow = document.getElementById("selectedCategoryRow");
+                const selectedSubcategory = document.getElementById("selectedSubcategory");
+
+                selectedSubcategory.innerText = subcategoryRow.querySelector(".subcategoryName").innerText;
+
+                const subcategoryId = document.getElementById("subcategoryId");
+                subcategoryId.value = subcategoryRow.querySelector(".inputSubcategoryId").value;
+
+                selectedCategoryRow.classList.remove("d-none");
+            }
+
+            function checkProductNameLength() {
+                const inputName = document.getElementById("inputName");
+                const nameCount = document.getElementById("nameCount");
+                const currentLength = inputName.value.length;
+                
+                if (currentLength > 100) {
+                    inputName.value = inputName.value.slice(0, 100);
+                    currentLength = 100;
+                }
+
+                nameCount.innerText = currentLength + "/100";
+            }
+
+            function validateDiscountRate(input) {
+                if (input.value.length > 2) {
+                    input.value = input.value.slice(0, 2);
+                }
+            }
+
+            function validateInput(input){
+                input.value = input.value.replace(/[^0-9]/g, '');
+            }
+
+            function formatNumberToPrice(number) {
+                return number.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+            }
+
+            function checkPrice(){
+                const inputPrice = document.getElementById("inputPrice");//판매가
+                const priceConfirm = document.getElementById("priceConfirm");
+
+                if(inputPrice.value==""){
+                    priceConfirm.innerText="필수 입력 정보입니다"
+                }else if(inputPrice.value<10){
+                    priceConfirm.innerText="최소 10원 이상 입력해주세요"
+                }else if(inputPrice.value%10!=0){
+                    priceConfirm.innerText="10원 단위로 입력해주세요"
+                }else if(inputPrice.value>=10 && inputPrice.value%10==0){
+                    priceConfirm.innerText=""
+                }
+
+                const finalSalePrice = document.getElementById("finalSalePrice");
+                const inputDiscountRate = document.getElementById("inputDiscountRate");
+
+                const discountedPrice = inputPrice.value - (inputPrice.value * inputDiscountRate.value / 100);
+                finalSalePrice.innerText = formatNumberToPrice(Math.round(discountedPrice));//최종판매가
+
+                const discountAmount = document.getElementById("discountAmount");
+                const innerText = formatNumberToPrice(inputPrice.value - Math.round(discountedPrice));
+                discountAmount.innerText = `(${innerText}원 할인)`
+            }
+
+            function selectDiscountSetting(button){
+                const inputPrice = document.getElementById("inputPrice");
+                if(inputPrice.value==""&&button.value=="설정함"){
+                    alert("판매가격을 먼저 입력해주세요");
+                    return;
+                }
+
+                const buttons = document.querySelectorAll('#discountSettingButtons input');
+
+                buttons.forEach(btn => btn.classList.remove('bg-white'));
+                buttons.forEach(btn => btn.classList.remove('border'));
+                buttons.forEach(btn => btn.classList.remove('rounded-2'));
+                buttons.forEach(btn => btn.classList.add('bg-body-tertiary'));
+                buttons.forEach(btn => btn.classList.add('border-0'));
+                buttons.forEach(btn => btn.classList.add('text-body-tertiary'));
+
+                button.classList.remove('bg-body-tertiary');
+                button.classList.remove('border-0');
+                button.classList.remove('text-body-tertiary');
+                button.classList.add('bg-white');
+                button.classList.add('border');
+                button.classList.add('rounded-2');
+
+
+                const discountSettingRow = document.getElementById("discountSettingRow");
+                if(button.value=="설정함"){
+                    discountSettingRow.classList.remove('d-none');
+                }else{
+                    discountSettingRow.classList.add('d-none');
+                }
+            }
+
+            function selectOptionSetting(button){
+                const buttons = document.querySelectorAll('#optionSettingButtons input');
+
+                buttons.forEach(btn => btn.classList.remove('bg-white'));
+                buttons.forEach(btn => btn.classList.remove('border'));
+                buttons.forEach(btn => btn.classList.remove('rounded-2'));
+                buttons.forEach(btn => btn.classList.add('bg-body-tertiary'));
+                buttons.forEach(btn => btn.classList.add('border-0'));
+                buttons.forEach(btn => btn.classList.add('text-body-tertiary'));
+
+                button.classList.remove('bg-body-tertiary');
+                button.classList.remove('border-0');
+                button.classList.remove('text-body-tertiary');
+                button.classList.add('bg-white');
+                button.classList.add('border');
+                button.classList.add('rounded-2');
+
+                const inputQuantity = document.getElementById("inputQuantity");
+                const optionSettingRow = document.getElementById("optionSettingRow");
+                if(button.value=="설정함"){
+                    optionSettingRow.classList.remove('d-none');
+                    inputQuantity.readOnly = true;
+
+                    inputOptionQuantity();
+                }else{
+                    optionSettingRow.classList.add('d-none');
+                    inputQuantity.readOnly = false;
+                }
+            }
+
+            function inputOptionQuantity(){
+                const optionValueTemplates = document.querySelectorAll("#optionListBox .optionValueTemplate");
+                const optionListCount = document.querySelectorAll("#optionListBox .optionValueTemplate").length;
+
+                if(optionListCount==0){
+                    inputQuantity.value = 0;
+                }else{
+                    let optionQuantityInput = 0;
+                    for(optionValueTemplate of optionValueTemplates){
+                        const optionQuantityValue = parseInt(optionValueTemplate.querySelector(".optionQuantityInput").value)||0
+                        optionQuantityInput += optionQuantityValue;
+                    }
+                    inputQuantity.value = optionQuantityInput;
+                }
+            }
+
+            function addOptionRow(){
+                const buttons = document.querySelectorAll(".addOptionRowButton")
+                buttons.forEach(btn => btn.classList.add('d-none'));
+
+                const optionBox = document.getElementById("optionBox");
+
+                const optionInputRow = document.querySelector("#template .optionInputRow");
+                const newOptionInputRow = optionInputRow.cloneNode(true);
+                newOptionInputRow.querySelector(".deleteOptionRowbutton").classList.remove("d-nonde");
+
+                optionBox.appendChild(newOptionInputRow);
+            }
+
+            function deleteOptionRow(){
+                const optionInputRow = event.target.closest(".optionInputRow");
+                optionInputRow.parentNode.removeChild(optionInputRow);
+
+                const buttons = document.querySelectorAll(".addOptionRowButton");
+                buttons.forEach(btn => btn.classList.remove('d-none'));
+            }
+
+            function setSessionId() {
+                const url = "/api/store/getSessionStoreId";
+                fetch(url)
+                .then(response => response.json())
+                .then((response) => {
+                    const storeId = response.data.id;
+                    if (storeId == null) {
+                        window.location.href = "/seller/login";
+                    }
+                })
+            }
+
+            document.querySelectorAll('.toggle-icon').forEach(button => {
+                button.addEventListener('click', function () {
+                    const icon = this.querySelector('.bi');
+                    if (icon) {
+                        icon.classList.toggle('bi-chevron-down');
+                        icon.classList.toggle('bi-chevron-up');
+                    }
+
+                    document.querySelectorAll('.toggle-icon .bi').forEach(otherIcon => {
+                        if (otherIcon !== icon) {
+                            otherIcon.classList.remove('bi-chevron-up');
+                            otherIcon.classList.add('bi-chevron-down');
+                        }
+                    });
+                });
+            });
+
+            // 왼쪽 메뉴 패딩 변경
+            function onResize(){
+                const topNaviSeller = document.getElementById("topNaviSeller");
+                const height = topNaviSeller.offsetHeight;
+                const leftMenu = document.getElementById("leftAccordion");
+                leftMenu.style.paddingTop = height + 'px';
+            }
+            onResize();
+
+            window.addEventListener("resize",function(){onResize();});
+
+            window.addEventListener("DOMContentLoaded", () => {
+                setSessionId();
+
+                const allOptionsSelectCheckBox = document.getElementById("allOptionsSelectCheckBox");
+                allOptionsSelectCheckBox.addEventListener("change", selectAllOptions);
+            })
+        </script>
+    </body>
+</html>
